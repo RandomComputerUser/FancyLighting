@@ -1752,11 +1752,7 @@ public sealed class SmoothLighting
                 var normalMapSkyGradientMult = (float)skyLightMult * overbrightMult;
                 effect.SetParameter(
                     "SkyLightGradient",
-                    -normalMapSkyGradientMult
-                        * new Vector2(
-                            (float)Math.Cos(skyLightAngle),
-                            (float)Math.Sin(skyLightAngle)
-                        )
+                    -normalMapSkyGradientMult * VectorUtils.CosSin(skyLightAngle)
                 );
             }
         }
@@ -1915,11 +1911,7 @@ public sealed class SmoothLighting
 
                 effect.SetParameter(
                     "SkyLightGradient",
-                    -normalMapSkyGradientMult
-                        * new Vector2(
-                            (float)Math.Cos(skyLightAngle),
-                            (float)Math.Sin(skyLightAngle)
-                        )
+                    -normalMapSkyGradientMult * VectorUtils.CosSin(skyLightAngle)
                 );
             }
         }

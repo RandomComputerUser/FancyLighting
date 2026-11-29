@@ -34,6 +34,7 @@ public sealed class PostProcessing
     private readonly FullscreenEffect _toneMapFilmicEffect;
 
     private readonly BlurRenderer _blurRenderer = new();
+    private readonly Convolver _convolver = new();
 
     internal PostProcessing()
     {
@@ -77,6 +78,7 @@ public sealed class PostProcessing
     internal void Unload()
     {
         _blurRenderer?.Dispose();
+        _convolver?.Dispose();
     }
 
     internal static float ContentGamma() =>
@@ -379,24 +381,40 @@ public sealed class PostProcessing
                     0f,
                     1e-8f
                 );
+                var zoom = cameraMode ? 1f : Main.BackgroundViewMatrix.Zoom.X;
 
-                var bloomTarget = _blurRenderer.Blur(
-                    currTarget,
-                    null,
-                    PreferencesConfig.Instance.BloomRadius,
-                    zoom: cameraMode ? 1f : Main.BackgroundViewMatrix.Zoom.X,
-                    additiveBlend: true,
-                    starburstCount: PreferencesConfig.Instance.UseStarburstEffect ? 6 : 0,
-                    starburstPassCount: 4,
-                    starburstStrength: starburstStrength,
-                    starburstTipMult: starburstTipMult
-                );
+                if (PreferencesConfig.Instance.UseStarburstEffect)
+                {
+                    _convolver.Convolve(
+                        currTarget,
+                        nextTarget,
+                        zoom,
+                        settings: new ConvolutionSettings(6, 50f, 0f),
+                        strength: 3e-6f
+                    );
+                }
+                else
+                {
+                    var bloomTarget = _blurRenderer.Blur(
+                        currTarget,
+                        null,
+                        PreferencesConfig.Instance.BloomRadius,
+                        zoom,
+                        additiveBlend: true,
+                        starburstCount: PreferencesConfig.Instance.UseStarburstEffect
+                            ? 6
+                            : 0,
+                        starburstPassCount: 4,
+                        starburstStrength: starburstStrength,
+                        starburstTipMult: starburstTipMult
+                    );
 
-                _bloomCompositeEffect.SetParameter("BloomStrength", bloomStrength);
-                MainGraphics.ResetSavedTextures();
-                MainGraphics.SetTexture(8, bloomTarget, SamplerState.LinearClamp);
-                Blitter.Blit(currTarget, nextTarget, _bloomCompositeEffect);
-                MainGraphics.RestoreSavedTextures();
+                    _bloomCompositeEffect.SetParameter("BloomStrength", bloomStrength);
+                    MainGraphics.ResetSavedTextures();
+                    MainGraphics.SetTexture(8, bloomTarget, SamplerState.LinearClamp);
+                    Blitter.Blit(currTarget, nextTarget, _bloomCompositeEffect);
+                    MainGraphics.RestoreSavedTextures();
+                }
 
                 (currTarget, nextTarget) = (nextTarget, currTarget);
             }

@@ -161,11 +161,7 @@ public static class FancySkyClouds
             .SetParameter("ShadowColorSlope", shadowColorSlope)
             .SetParameter(
                 "SkyLightGradient",
-                -normalMapSkyGradientMult
-                    * new Vector2(
-                        (float)Math.Cos(skyLightAngle),
-                        (float)Math.Sin(skyLightAngle)
-                    )
+                -normalMapSkyGradientMult * VectorUtils.CosSin(skyLightAngle)
             )
             .SetParameter("SkyLightMult", Mix * (float)skyLightMult);
 
