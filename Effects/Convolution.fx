@@ -8,8 +8,9 @@ sampler KernelGreenSampler : register(s12);
 sampler KernelBlueSampler : register(s13);
 
 float2 Scale;
+float2 InputHalfPixelSize;
+float2 OutputHalfPixelSize;
 float InputMult;
-float2 HalfPixelSize;
 
 float ButterflySize;
 float InverseButterflySize;
@@ -191,7 +192,7 @@ FFT_Output MultiplyFFTs_PS(float2 texCoord : TEXCOORD0)
 
 float4 SquareMagnitudeFFT_PS(float2 texCoord : TEXCOORD0) : SV_Target
 {
-    float2 distanceCoord = Scale * (frac(texCoord + 0.5) - 0.5);
+    float2 distanceCoord = Scale * (frac(texCoord - OutputHalfPixelSize + 0.5) - 0.5);
     // need to stop at 75% of the margin because the red channel will scale it outward again
     float mult = 1 - smoothstep(0.75 * 0.75, 0.75, length(distanceCoord));
     return float4(
@@ -206,11 +207,20 @@ float4 SquareMagnitudeFFT_PS(float2 texCoord : TEXCOORD0) : SV_Target
 
 float4 ScaleChannelsPSF_PS(float2 texCoord : TEXCOORD0) : SV_Target
 {
-    texCoord = frac(texCoord + 0.5) - 0.5;
+    texCoord = Scale * (frac(texCoord - OutputHalfPixelSize + 0.5) - 0.5);
     return float4(
-        tex2D(TextureSampler, (465.0 / 610.0) * texCoord + HalfPixelSize).r,
-        tex2D(TextureSampler, (465.0 / 555.0) * texCoord + HalfPixelSize).g,
-        tex2D(TextureSampler, texCoord + HalfPixelSize).b,
+        tex2D(
+            TextureSampler, 
+            clamp((465.0 / 610.0) * texCoord + InputHalfPixelSize, -0.5, 0.5)
+        ).r,
+        tex2D(
+            TextureSampler,
+            clamp((465.0 / 555.0) * texCoord + InputHalfPixelSize, -0.5, 0.5)
+        ).g,
+        tex2D(
+            TextureSampler,
+            clamp(texCoord + InputHalfPixelSize, -0.5, 0.5)
+        ).b,
         1
     );
 }

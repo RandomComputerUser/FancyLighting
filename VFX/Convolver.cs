@@ -111,6 +111,7 @@ internal sealed class Convolver
         zoom = Math.Max(zoom, 1f);
         var targetWidth = Math.Max((int)(0.5f * width / zoom), 1);
         var targetHeight = Math.Max((int)(0.5f * height / zoom), 1);
+        _margin = 512;
 
         convolutionSettings.ApertureSideCount = Math.Clamp(
             convolutionSettings.ApertureSideCount,
@@ -119,35 +120,21 @@ internal sealed class Convolver
         );
         convolutionSettings.ApertureRadius = Math.Clamp(
             convolutionSettings.ApertureRadius,
-            0,
-            0.25f * Math.Min(targetWidth, targetHeight)
+            0f,
+            0.5f * _margin
         );
 
-        var rebuildKernel = EnsureTargetsFFT(targetWidth, targetHeight, _margin);
-        rebuildKernel = _convolutionSettings != convolutionSettings || rebuildKernel;
+        var (fftWidth, fftHeight) = GetPaddedSize(targetWidth, targetHeight, _margin);
 
-        if (
-            !TextureUtils.IsValidTexture(_convolutionTarget)
+        var rebuildKernel =
+            _fftWidth != fftWidth
+            || _fftHeight != fftHeight
+            || !TextureUtils.IsValidTexture(_fftRedTargetIn)
+            || !TextureUtils.IsValidTexture(_fftKernelRedTarget)
+            || !TextureUtils.IsValidTexture(_convolutionTarget)
             || _convolutionTarget.Width != targetWidth
             || _convolutionTarget.Height != targetHeight
-        )
-        {
-            _convolutionTarget?.Dispose();
-            _convolutionTarget = new(
-                Main.graphics.GraphicsDevice,
-                targetWidth,
-                targetHeight,
-                false,
-                SurfaceFormat.Vector4,
-                DepthFormat.None,
-                0,
-                RenderTargetUsage.DiscardContents
-            );
-
-            _margin = Math.Max(Math.Min(targetWidth, targetHeight) / 2, 0);
-
-            rebuildKernel = true;
-        }
+            || _convolutionSettings != convolutionSettings;
 
         if (!rebuildKernel)
         {
@@ -155,79 +142,24 @@ internal sealed class Convolver
         }
 
         _convolutionSettings = convolutionSettings;
-        BuildConvolutionKernel();
-    }
-
-    private bool EnsureTargetsFFT(int width, int height, int margin)
-    {
-        var (paddedWidth, paddedHeight) = GetPaddedSize(width, height, margin);
-
-        if (
-            _fftWidth == paddedWidth
-            && _fftHeight == paddedHeight
-            && TextureUtils.IsValidTexture(_fftRedTargetIn)
-        )
-        {
-            return false;
-        }
-
-        DisposeTargets();
-
-        _fftRedTargetIn = CreateVector2Target(paddedWidth, paddedHeight);
-        _fftGreenTargetIn = CreateVector2Target(paddedWidth, paddedHeight);
-        _fftBlueTargetIn = CreateVector2Target(paddedWidth, paddedHeight);
-        _fftRedTargetOut = CreateVector2Target(paddedWidth, paddedHeight);
-        _fftGreenTargetOut = CreateVector2Target(paddedWidth, paddedHeight);
-        _fftBlueTargetOut = CreateVector2Target(paddedWidth, paddedHeight);
-        _fftKernelRedTarget = CreateVector2Target(paddedWidth, paddedHeight);
-        _fftKernelGreenTarget = CreateVector2Target(paddedWidth, paddedHeight);
-        _fftKernelBlueTarget = CreateVector2Target(paddedWidth, paddedHeight);
-
-        _fftWidth = paddedWidth;
-        _fftHeight = paddedHeight;
-        return true;
-    }
-
-    private static (int Width, int Height) GetPaddedSize(
-        int width,
-        int height,
-        int margin = 0
-    )
-    {
-        width += margin;
-        height += margin;
-
-        var paddedWidth = 1;
-        while (paddedWidth < width)
-        {
-            paddedWidth <<= 1;
-        }
-
-        var paddedHeight = 1;
-        while (paddedHeight < height)
-        {
-            paddedHeight <<= 1;
-        }
-
-        return (paddedWidth, paddedHeight);
-    }
-
-    private static RenderTarget2D CreateVector2Target(int width, int height) =>
-        new(
+        BuildConvolutionKernel(fftWidth, fftHeight);
+        _convolutionTarget?.Dispose();
+        _convolutionTarget = new(
             Main.graphics.GraphicsDevice,
-            width,
-            height,
+            targetWidth,
+            targetHeight,
             false,
-            SurfaceFormat.Vector2,
+            SurfaceFormat.Vector4,
             DepthFormat.None,
             0,
             RenderTargetUsage.DiscardContents
         );
+    }
 
-    private void BuildConvolutionKernel()
+    private void BuildConvolutionKernel(int fftWidth, int fftHeight)
     {
-        var width = _fftWidth;
-        var height = _fftHeight;
+        var width = 2 * _margin;
+        var height = 2 * _margin;
         var sideCount = _convolutionSettings.ApertureSideCount;
         var radius = _convolutionSettings.ApertureRadius;
         var angleOffset = _convolutionSettings.AngleOffset;
@@ -242,10 +174,10 @@ internal sealed class Convolver
             0,
             RenderTargetUsage.DiscardContents
         );
-        var kernelTargetTmp = new RenderTarget2D(
+        var kernelTarget2 = new RenderTarget2D(
             Main.graphics.GraphicsDevice,
-            width,
-            height,
+            fftWidth,
+            fftHeight,
             false,
             SurfaceFormat.Vector4,
             DepthFormat.None,
@@ -301,32 +233,45 @@ internal sealed class Convolver
 
         apertureShape.Dispose();
 
+        InitTargetsFFT(width, height, initKernelTargets: false);
         PassInputFFT(kernelTarget, doScaling: false);
         RunFFT();
 
-        _squareMagnitudeFFT_Effect.SetParameter(
-            "Scale",
-            2f * new Vector2((float)width / _margin, (float)height / _margin)
-        );
+        _squareMagnitudeFFT_Effect
+            .SetParameter(
+                "Scale",
+                2f * new Vector2((float)width / _margin, (float)height / _margin)
+            )
+            .SetParameter(
+                "OutputHalfPixelSize",
+                new Vector2(0.5f / width, 0.5f / height)
+            );
         MainGraphics.ResetSavedTextures();
         MainGraphics.SetTexture(8, _fftRedTargetOut, SamplerState.PointClamp);
         MainGraphics.SetTexture(9, _fftGreenTargetOut, SamplerState.PointClamp);
         MainGraphics.SetTexture(10, _fftBlueTargetOut, SamplerState.PointClamp);
-        Blitter.Blit(null, kernelTargetTmp, _squareMagnitudeFFT_Effect);
+        Blitter.Blit(null, kernelTarget, _squareMagnitudeFFT_Effect);
         MainGraphics.RestoreSavedTextures();
 
-        _scaleChannelsPSF_Effect.SetParameter(
-            "HalfPixelSize",
-            new Vector2(0.5f / width, 0.5f / height)
-        );
+        _scaleChannelsPSF_Effect
+            .SetParameter(
+                "Scale",
+                new Vector2((float)fftWidth / width, (float)fftHeight / height)
+            )
+            .SetParameter("InputHalfPixelSize", new Vector2(0.5f / width, 0.5f / height))
+            .SetParameter(
+                "OutputHalfPixelSize",
+                new Vector2(0.5f / fftWidth, 0.5f / fftHeight)
+            );
         Blitter.Blit(
-            kernelTargetTmp,
             kernelTarget,
+            kernelTarget2,
             _scaleChannelsPSF_Effect,
             samplerState: SamplerState.LinearWrap
         );
 
-        PassInputFFT(kernelTarget, doScaling: true);
+        InitTargetsFFT(fftWidth, fftHeight, initKernelTargets: true);
+        PassInputFFT(kernelTarget2, doScaling: true);
         RunFFT();
         (_fftKernelRedTarget, _fftRedTargetOut) = (_fftRedTargetOut, _fftKernelRedTarget);
         (_fftKernelGreenTarget, _fftGreenTargetOut) = (
@@ -339,8 +284,65 @@ internal sealed class Convolver
         );
 
         kernelTarget.Dispose();
-        kernelTargetTmp.Dispose();
+        kernelTarget2.Dispose();
     }
+
+    private void InitTargetsFFT(int width, int height, bool initKernelTargets)
+    {
+        DisposeTargets();
+
+        _fftRedTargetIn = CreateVector2Target(width, height);
+        _fftGreenTargetIn = CreateVector2Target(width, height);
+        _fftBlueTargetIn = CreateVector2Target(width, height);
+        _fftRedTargetOut = CreateVector2Target(width, height);
+        _fftGreenTargetOut = CreateVector2Target(width, height);
+        _fftBlueTargetOut = CreateVector2Target(width, height);
+        if (initKernelTargets)
+        {
+            _fftKernelRedTarget = CreateVector2Target(width, height);
+            _fftKernelGreenTarget = CreateVector2Target(width, height);
+            _fftKernelBlueTarget = CreateVector2Target(width, height);
+        }
+
+        _fftWidth = width;
+        _fftHeight = height;
+    }
+
+    private static (int Width, int Height) GetPaddedSize(
+        int width,
+        int height,
+        int margin = 0
+    )
+    {
+        width += margin;
+        height += margin;
+
+        var paddedWidth = 1;
+        while (paddedWidth < width)
+        {
+            paddedWidth <<= 1;
+        }
+
+        var paddedHeight = 1;
+        while (paddedHeight < height)
+        {
+            paddedHeight <<= 1;
+        }
+
+        return (paddedWidth, paddedHeight);
+    }
+
+    private static RenderTarget2D CreateVector2Target(int width, int height) =>
+        new(
+            Main.graphics.GraphicsDevice,
+            width,
+            height,
+            false,
+            SurfaceFormat.Vector2,
+            DepthFormat.None,
+            0,
+            RenderTargetUsage.DiscardContents
+        );
 
     private void PassInputFFT(RenderTarget2D src, bool doScaling)
     {
