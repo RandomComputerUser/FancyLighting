@@ -111,7 +111,7 @@ internal sealed class Convolver
         zoom = Math.Max(zoom, 1f);
         var targetWidth = Math.Max((int)(0.5f * width / zoom), 1);
         var targetHeight = Math.Max((int)(0.5f * height / zoom), 1);
-        _margin = 512;
+        _margin = 256;
 
         convolutionSettings.ApertureSideCount = Math.Clamp(
             convolutionSettings.ApertureSideCount,
