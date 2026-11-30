@@ -389,8 +389,8 @@ public sealed class PostProcessing
                         currTarget,
                         nextTarget,
                         zoom,
-                        settings: new ConvolutionSettings(6, 20f, 0f),
-                        strength: 1e-5f
+                        settings: new ConvolutionSettings(6, 200f, MathF.PI / 12f),
+                        strength: 1e-6f
                     );
                 }
                 else

@@ -63,15 +63,17 @@ float4 BlurUpsample_PS(float2 coords : TEXCOORD0) : COLOR0
 
 float4 BlurUpsampleAndComposite_PS(float2 coords : TEXCOORD0) : COLOR0
 {
-    float4 sum = tex2D(TextureSampler, coords + float2(-PixelSize.x * 2.0, 0.0));
-    sum += tex2D(TextureSampler, coords + float2(-PixelSize.x, PixelSize.y)) * 2.0;
-    sum += tex2D(TextureSampler, coords + float2(0.0, PixelSize.y * 2.0));
-    sum += tex2D(TextureSampler, coords + float2(PixelSize.x, PixelSize.y)) * 2.0;
-    sum += tex2D(TextureSampler, coords + float2(PixelSize.x * 2.0, 0.0));
-    sum += tex2D(TextureSampler, coords + float2(PixelSize.x, -PixelSize.y)) * 2.0;
-    sum += tex2D(TextureSampler, coords + float2(0.0, -PixelSize.y * 2.0));
-    sum += tex2D(TextureSampler, coords + float2(-PixelSize.x, -PixelSize.y)) * 2.0;
-    return tex2D(BaseTexture, coords) + Mult0 * sum;
+    float3 sum = tex2D(TextureSampler, coords + float2(-PixelSize.x * 2.0, 0.0)).rgb;
+    sum += tex2D(TextureSampler, coords + float2(-PixelSize.x, PixelSize.y)).rgb * 2.0;
+    sum += tex2D(TextureSampler, coords + float2(0.0, PixelSize.y * 2.0)).rgb;
+    sum += tex2D(TextureSampler, coords + float2(PixelSize.x, PixelSize.y)).rgb * 2.0;
+    sum += tex2D(TextureSampler, coords + float2(PixelSize.x * 2.0, 0.0)).rgb;
+    sum += tex2D(TextureSampler, coords + float2(PixelSize.x, -PixelSize.y)).rgb * 2.0;
+    sum += tex2D(TextureSampler, coords + float2(0.0, -PixelSize.y * 2.0)).rgb;
+    sum += tex2D(TextureSampler, coords + float2(-PixelSize.x, -PixelSize.y)).rgb * 2.0;
+    float4 color = tex2D(BaseTexture, coords);
+    color.rgb += Mult0 * sum;
+    return color;
 }
 
 float4 BlurDownsampleRed_PS(float2 coords : TEXCOORD0) : COLOR0

@@ -121,7 +121,7 @@ internal sealed class Convolver
         convolutionSettings.ApertureRadius = Math.Clamp(
             convolutionSettings.ApertureRadius,
             0f,
-            0.5f * _margin
+            _margin
         );
 
         var (fftWidth, fftHeight) = GetPaddedSize(targetWidth, targetHeight, _margin);
@@ -164,6 +164,16 @@ internal sealed class Convolver
         var radius = _convolutionSettings.ApertureRadius;
         var angleOffset = _convolutionSettings.AngleOffset;
 
+        var apertureTarget = new RenderTarget2D(
+            Main.graphics.GraphicsDevice,
+            2 * width,
+            2 * height,
+            false,
+            SurfaceFormat.Vector4,
+            DepthFormat.None,
+            0,
+            RenderTargetUsage.DiscardContents
+        );
         var kernelTarget = new RenderTarget2D(
             Main.graphics.GraphicsDevice,
             width,
@@ -174,22 +184,12 @@ internal sealed class Convolver
             0,
             RenderTargetUsage.DiscardContents
         );
-        var kernelTarget2 = new RenderTarget2D(
-            Main.graphics.GraphicsDevice,
-            fftWidth,
-            fftHeight,
-            false,
-            SurfaceFormat.Vector4,
-            DepthFormat.None,
-            0,
-            RenderTargetUsage.DiscardContents
-        );
 
         // draw n-sided polygon
 
         var vertices = new VertexPositionColor[3 * sideCount];
-        var scaleX = radius / (0.5f * width);
-        var scaleY = radius / (0.5f * height);
+        var scaleX = radius / (0.5f * apertureTarget.Width);
+        var scaleY = radius / (0.5f * apertureTarget.Height);
         var vertex = 0;
         for (var side = 0; side < sideCount; ++side)
         {
@@ -218,7 +218,7 @@ internal sealed class Convolver
         );
         apertureShape.SetData(vertices);
 
-        Main.graphics.GraphicsDevice.SetRenderTarget(kernelTarget);
+        Main.graphics.GraphicsDevice.SetRenderTarget(apertureTarget);
         Main.graphics.GraphicsDevice.Clear(Color.Black);
         Main.graphics.GraphicsDevice.BlendState = BlendState.Opaque;
         Main.graphics.GraphicsDevice.DepthStencilState = DepthStencilState.None;
@@ -230,8 +230,10 @@ internal sealed class Convolver
             0,
             sideCount
         );
-
         apertureShape.Dispose();
+
+        Downsample(apertureTarget, kernelTarget);
+        apertureTarget.Dispose();
 
         InitTargetsFFT(width, height, initKernelTargets: false);
         PassInputFFT(kernelTarget, doScaling: false);
@@ -253,6 +255,17 @@ internal sealed class Convolver
         Blitter.Blit(null, kernelTarget, _squareMagnitudeFFT_Effect);
         MainGraphics.RestoreSavedTextures();
 
+        var kernelTarget2 = new RenderTarget2D(
+            Main.graphics.GraphicsDevice,
+            fftWidth,
+            fftHeight,
+            false,
+            SurfaceFormat.Vector4,
+            DepthFormat.None,
+            0,
+            RenderTargetUsage.DiscardContents
+        );
+
         _scaleChannelsPSF_Effect
             .SetParameter(
                 "Scale",
@@ -269,6 +282,7 @@ internal sealed class Convolver
             _scaleChannelsPSF_Effect,
             samplerState: SamplerState.LinearWrap
         );
+        kernelTarget.Dispose();
 
         InitTargetsFFT(fftWidth, fftHeight, initKernelTargets: true);
         PassInputFFT(kernelTarget2, doScaling: true);
@@ -283,7 +297,6 @@ internal sealed class Convolver
             _fftKernelBlueTarget
         );
 
-        kernelTarget.Dispose();
         kernelTarget2.Dispose();
     }
 
