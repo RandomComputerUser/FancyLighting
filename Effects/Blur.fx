@@ -11,6 +11,21 @@ float Mult1;
 float Mult2;
 float Mult3;
 
+/* Helper functions *********************************************************************/
+
+float4 SampleOrBlack(float2 coords)
+{
+    float4 color = tex2D(TextureSampler, coords);
+    if (coords.x < 0 || coords.y < 0 || coords.x > 1 || coords.y > 1)
+    {
+        color *= 0.0;
+    }
+    
+    return color;
+}
+
+/* Vertex shaders ***********************************************************************/
+
 void Blit_VS(
     float4 position : POSITION0,
     inout float2 texCoord : TEXCOORD0,
@@ -19,6 +34,8 @@ void Blit_VS(
 {
     screenPos = position;
 }
+
+/* Pixel shaders ************************************************************************/
 
 float4 BlurDownsample_PS(float2 coords : TEXCOORD0) : COLOR0
 {
@@ -66,17 +83,6 @@ float4 BlurUpsampleRed_PS(float2 coords : TEXCOORD0) : COLOR0
     return float4((1.0 / 12) * sum, 0, 0, 1);
 }
 
-float4 SampleOrBlack(float2 coords)
-{
-    float4 color = tex2D(TextureSampler, coords);
-    if (coords.x < 0 || coords.y < 0 || coords.x > 1 || coords.y > 1)
-    {
-        color *= 0.0;
-    }
-    
-    return color;
-}
-
 float4 BlurLine_PS(float2 coords : TEXCOORD0) : COLOR0
 {
     return Mult0 * SampleOrBlack(coords)
@@ -84,6 +90,8 @@ float4 BlurLine_PS(float2 coords : TEXCOORD0) : COLOR0
         + Mult2 * SampleOrBlack(coords + PixelSize2)
         + Mult3 * SampleOrBlack(coords + PixelSize3);
 }
+
+/* Techniques ***************************************************************************/
 
 technique BlurDownsample
 {
@@ -102,7 +110,7 @@ technique BlurUpsample
         PixelShader = compile ps_3_0 BlurUpsample_PS();
     }
 }
-  
+
 technique BlurDownsampleRed
 {  
     pass Pass1

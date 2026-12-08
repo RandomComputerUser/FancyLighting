@@ -37,13 +37,30 @@ internal sealed class BlurRenderer
 
     public void Dispose()
     {
-        DisposeBlurTargets();
+        DisposeTargets();
         _blurTargets = null;
         _starburstTarget0 = null;
         _starburstTarget1 = null;
         _starburstTarget2 = null;
         _baseWidth = 0;
         _baseHeight = 0;
+    }
+
+    private void DisposeTargets()
+    {
+        _starburstTarget0?.Dispose();
+        _starburstTarget1?.Dispose();
+        _starburstTarget2?.Dispose();
+
+        if (_blurTargets is null)
+        {
+            return;
+        }
+
+        foreach (var target in _blurTargets)
+        {
+            target?.Dispose();
+        }
     }
 
     private void EnsureBlurTargets(
@@ -66,7 +83,7 @@ internal sealed class BlurRenderer
             return;
         }
 
-        DisposeBlurTargets();
+        DisposeTargets();
 
         _blurTargets = new RenderTarget2D[targetCount];
         var scale = 1f;
@@ -106,23 +123,6 @@ internal sealed class BlurRenderer
         return true;
     }
 
-    private void DisposeBlurTargets()
-    {
-        _starburstTarget0?.Dispose();
-        _starburstTarget1?.Dispose();
-        _starburstTarget2?.Dispose();
-
-        if (_blurTargets is null)
-        {
-            return;
-        }
-
-        foreach (var target in _blurTargets)
-        {
-            target?.Dispose();
-        }
-    }
-
     public RenderTarget2D Blur(
         RenderTarget2D src,
         RenderTarget2D dst,
@@ -140,6 +140,7 @@ internal sealed class BlurRenderer
     )
     {
         passCount = Math.Clamp(passCount, 1, 5);
+        zoom = Math.Max(zoom, 1f);
         format ??= (redOnly ? SurfaceFormat.HalfSingle : TextureUtils.ScreenFormat);
         samplerState ??= SamplerState.LinearClamp;
 
@@ -207,11 +208,10 @@ internal sealed class BlurRenderer
         {
             var currBlurTarget = _blurTargets[i];
             var nextBlurTarget = i == 0 ? dst! : _blurTargets[i - 1];
-            var scale = i == 0 ? zoom : 1f;
 
             upsampleEffect.SetParameter(
                 "PixelSize",
-                new Vector2(scale / nextBlurTarget.Width, scale / nextBlurTarget.Height)
+                new Vector2(0.5f / currBlurTarget.Width, 0.5f / currBlurTarget.Height)
             );
             Blitter.Blit(
                 currBlurTarget,
@@ -242,10 +242,8 @@ internal sealed class BlurRenderer
         for (var spike = 0; spike < count; ++spike)
         {
             var angle = angleMult * (spike + 0.25f);
-            var offset = new Vector2(
-                MathF.Cos(angle) / dst.Width,
-                MathF.Sin(angle) / dst.Height
-            );
+            var (sinAngle, cosAngle) = MathF.SinCos(angle);
+            var offset = new Vector2(cosAngle / dst.Width, sinAngle / dst.Height);
             var mult = decay;
             for (var pass = 0; pass < passCount; ++pass)
             {

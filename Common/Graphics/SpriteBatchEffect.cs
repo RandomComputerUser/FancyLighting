@@ -27,6 +27,12 @@ internal class SpriteBatchEffect(
         return SetParameter("MatrixTransform", dstMatrix);
     }
 
+    public new SpriteBatchEffect SetParameter(string parameterName, int value)
+    {
+        base.SetParameter(parameterName, value);
+        return this;
+    }
+
     public new SpriteBatchEffect SetParameter(string parameterName, float value)
     {
         base.SetParameter(parameterName, value);
