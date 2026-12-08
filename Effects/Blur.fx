@@ -1,6 +1,7 @@
 ﻿// https://community.arm.com/cfs-file/__key/communityserver-blogs-components-weblogfiles/00-00-00-20-66/siggraph2015_2D00_mmg_2D00_marius_2D00_notes.pdf
 
 sampler TextureSampler : register(s0);
+sampler BaseTexture : register(s8);
 
 float2 PixelSize;
 float2 PixelSize2;
@@ -60,6 +61,21 @@ float4 BlurUpsample_PS(float2 coords : TEXCOORD0) : COLOR0
     return (1.0 / 12) * sum;
 }
 
+float4 BlurUpsampleAndComposite_PS(float2 coords : TEXCOORD0) : COLOR0
+{
+    float3 sum = tex2D(TextureSampler, coords + float2(-PixelSize.x * 2.0, 0.0)).rgb;
+    sum += tex2D(TextureSampler, coords + float2(-PixelSize.x, PixelSize.y)).rgb * 2.0;
+    sum += tex2D(TextureSampler, coords + float2(0.0, PixelSize.y * 2.0)).rgb;
+    sum += tex2D(TextureSampler, coords + float2(PixelSize.x, PixelSize.y)).rgb * 2.0;
+    sum += tex2D(TextureSampler, coords + float2(PixelSize.x * 2.0, 0.0)).rgb;
+    sum += tex2D(TextureSampler, coords + float2(PixelSize.x, -PixelSize.y)).rgb * 2.0;
+    sum += tex2D(TextureSampler, coords + float2(0.0, -PixelSize.y * 2.0)).rgb;
+    sum += tex2D(TextureSampler, coords + float2(-PixelSize.x, -PixelSize.y)).rgb * 2.0;
+    float4 color = tex2D(BaseTexture, coords);
+    color.rgb += Mult0 * sum;
+    return color;
+}
+
 float4 BlurDownsampleRed_PS(float2 coords : TEXCOORD0) : COLOR0
 {
     float sum = tex2D(TextureSampler, coords).r * 4.0;
@@ -111,6 +127,15 @@ technique BlurUpsample
     }
 }
 
+technique BlurUpsampleAndComposite
+{
+    pass Pass1
+    {
+        VertexShader = compile vs_3_0 Blit_VS();
+        PixelShader = compile ps_3_0 BlurUpsampleAndComposite_PS();
+    }
+}
+  
 technique BlurDownsampleRed
 {  
     pass Pass1

@@ -163,6 +163,7 @@ public sealed class FancyLightingMod : Mod
 
         SpriteBatchEffectLoader.Load();
         BlurRenderer.Load();
+        Convolver.Load();
 
         _smoothLightingInstance = new();
         _ambientOcclusionInstance = new();
@@ -222,10 +223,11 @@ public sealed class FancyLightingMod : Mod
             PerformanceTracker.Unload();
             PresetOptions.Unload();
 
+            BlurRenderer.Unload();
+            Convolver.Unload();
             MainGraphics.Unload();
             CustomBlendStates.Unload();
             CustomSamplerStates.Unload();
-            BlurRenderer.Unload();
             SpriteBatchEffectLoader.Unload();
             Blitter.Unload();
         });
