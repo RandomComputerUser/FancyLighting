@@ -241,7 +241,7 @@ internal sealed class BlurRenderer
 
         for (var spike = 0; spike < count; ++spike)
         {
-            var angle = angleMult * (spike + 0.25f);
+            var angle = angleMult * (spike - 0.25f);
             var (sinAngle, cosAngle) = MathF.SinCos(angle);
             var offset = new Vector2(cosAngle / dst.Width, sinAngle / dst.Height);
             var mult = decay;

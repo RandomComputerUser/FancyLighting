@@ -380,13 +380,20 @@ public sealed class PostProcessing
                     1e-8f
                 );
 
+                var doStarburst = PreferencesConfig.Instance.UseStarburstEffect;
+                var bloomPassCount = PreferencesConfig.Instance.BloomRadius;
+                if (doStarburst)
+                {
+                    bloomPassCount = Math.Max(bloomPassCount - 1, 1);
+                }
+
                 var bloomTarget = _blurRenderer.Blur(
                     currTarget,
                     null,
-                    PreferencesConfig.Instance.BloomRadius,
+                    bloomPassCount,
                     zoom: cameraMode ? 1f : Main.BackgroundViewMatrix.Zoom.X,
                     additiveBlend: true,
-                    starburstCount: PreferencesConfig.Instance.UseStarburstEffect ? 6 : 0,
+                    starburstCount: doStarburst ? 6 : 0,
                     starburstPassCount: 4,
                     starburstStrength: starburstStrength,
                     starburstTipMult: starburstTipMult

@@ -23,7 +23,7 @@ public sealed class PreferencesConfig : ModConfig
 
     public float BloomLerp() => 0.005f * BloomStrength;
 
-    public float StarburstMult() => 0.01f * StarburstStrength;
+    public float StarburstMult() => 0.005f * StarburstStrength;
 
     public float StarburstTipMult() => (float)Math.Pow(1e-8, 15.0 / StarburstLength);
 
@@ -122,7 +122,7 @@ public sealed class PreferencesConfig : ModConfig
     [DrawTicks]
     public int BloomRadius { get; set; }
 
-    [Range(1, 15)]
+    [Range(1, 20)]
     [DefaultValue(DefaultOptions.BloomStrength)]
     [Slider]
     public int BloomStrength { get; set; }
@@ -131,14 +131,14 @@ public sealed class PreferencesConfig : ModConfig
     public bool UseStarburstEffect { get; set; }
 
     [Range(1, 15)]
-    [DefaultValue(DefaultOptions.StarburstStrength)]
-    [Slider]
-    public int StarburstStrength { get; set; }
-
-    [Range(1, 15)]
     [DefaultValue(DefaultOptions.StarburstLength)]
     [Slider]
     public int StarburstLength { get; set; }
+
+    [Range(1, 20)]
+    [DefaultValue(DefaultOptions.StarburstStrength)]
+    [Slider]
+    public int StarburstStrength { get; set; }
 
     // Ambient Occlusion
 

@@ -14,3 +14,8 @@ View the [Mod.Call() API documentation](ModCallAPI.md) for mod developers.
 ## Latest Version
 
 ### v1.2.12 (2026-??-??)
+- Tweaked the appearance of the starburst effect
+- Halved starburst strength, but increased the maximum config value from 15 to 20
+- Increased the default starburst radius from 7 to 12
+- Decreased the default starburst strength from 4 to 3
+- Increased the maximum bloom strength from 15 to 20
