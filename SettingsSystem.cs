@@ -158,6 +158,7 @@ internal sealed class SettingsSystem : ModSystem
             || LightingConfig.Instance.FancySkyLightingEnabled()
             || PreferencesConfig.Instance.DepthOfField
         )
+        && !(WorldGenPreviewerCompatibility._useFixes && WorldGen.generatingWorld)
         && (
             TextureUtils.IsValidTexture(Main.screenTarget)
             && TextureUtils.IsValidTexture(Main.screenTargetSwap)

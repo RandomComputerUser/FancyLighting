@@ -178,6 +178,7 @@ public sealed class FancyLightingMod : Mod
         CalamityModCompatibility.Load();
         LightsCompatibility.Load();
         SpiritReforgedCompatibility.Load();
+        WorldGenPreviewerCompatibility.Load();
 
         ModContent.GetInstance<SettingsSystem>()?.SettingsUpdate(startup: true);
 
