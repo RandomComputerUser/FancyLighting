@@ -4,6 +4,7 @@ internal sealed class BlurRenderer
 {
     private static FullscreenEffect _blurDownsampleEffect;
     private static FullscreenEffect _blurUpsampleEffect;
+    private static FullscreenEffect _blurUpsampleCompositeEffect;
     private static FullscreenEffect _blurDownsampleRedEffect;
     private static FullscreenEffect _blurUpsampleRedEffect;
     private static FullscreenEffect _blurLineEffect;
@@ -21,6 +22,7 @@ internal sealed class BlurRenderer
         var effect = EffectLoader.Load("Blur");
         _blurDownsampleEffect = new(effect, "BlurDownsample");
         _blurUpsampleEffect = new(effect, "BlurUpsample");
+        _blurUpsampleCompositeEffect = new(effect, "BlurUpsampleComposite");
         _blurDownsampleRedEffect = new(effect, "BlurDownsampleRed");
         _blurUpsampleRedEffect = new(effect, "BlurUpsampleRed");
         _blurLineEffect = new(effect, "BlurLine");
@@ -30,6 +32,7 @@ internal sealed class BlurRenderer
     {
         _blurDownsampleEffect = null;
         _blurUpsampleEffect = null;
+        _blurUpsampleCompositeEffect = null;
         _blurDownsampleRedEffect = null;
         _blurUpsampleRedEffect = null;
         _blurLineEffect = null;
@@ -128,11 +131,12 @@ internal sealed class BlurRenderer
         RenderTarget2D dst,
         int passCount,
         float zoom = 1f,
+        SurfaceFormat? format = null,
+        SamplerState samplerState = null,
         bool redOnly = false,
         bool additiveBlend = false,
         int additiveBlendMinLevel = 0,
-        SurfaceFormat? format = null,
-        SamplerState samplerState = null,
+        float compositeStrength = 0f,
         int starburstCount = 0,
         int starburstPassCount = 0,
         float starburstStrength = 0f,
@@ -160,6 +164,8 @@ internal sealed class BlurRenderer
         var skipFinalUpsample = dst is null;
         var downsampleEffect = redOnly ? _blurDownsampleRedEffect : _blurDownsampleEffect;
         var upsampleEffect = redOnly ? _blurUpsampleRedEffect : _blurUpsampleEffect;
+
+        var doComposite = compositeStrength != 0f && !skipFinalUpsample && !redOnly;
 
         starburstPassCount = Math.Clamp(starburstPassCount, 0, 5);
         var starburstPass = 0;
@@ -206,20 +212,43 @@ internal sealed class BlurRenderer
         var finalIndex = skipFinalUpsample ? 1 : 0;
         for (var i = passCount - 1; i >= finalIndex; --i)
         {
-            var currBlurTarget = _blurTargets[i];
-            var nextBlurTarget = i == 0 ? dst! : _blurTargets[i - 1];
+            var isFinalUpsample = i == 0;
 
-            upsampleEffect.SetParameter(
+            var currBlurTarget = _blurTargets[i];
+            var nextBlurTarget = isFinalUpsample ? dst! : _blurTargets[i - 1];
+
+            FullscreenEffect effect;
+            if (isFinalUpsample && doComposite)
+            {
+                effect = _blurUpsampleCompositeEffect.SetParameter(
+                    "Mult0",
+                    compositeStrength / 12f
+                );
+
+                MainGraphics.ResetSavedTextures();
+                MainGraphics.SetTexture(8, src, SamplerState.LinearClamp);
+            }
+            else
+            {
+                effect = upsampleEffect;
+            }
+            effect.SetParameter(
                 "PixelSize",
                 new Vector2(0.5f / currBlurTarget.Width, 0.5f / currBlurTarget.Height)
             );
+
             Blitter.Blit(
                 currBlurTarget,
                 nextBlurTarget,
-                upsampleEffect,
+                effect,
                 blendState: i < additiveBlendMinLevel ? BlendState.Opaque : upsampleBlend,
                 samplerState: samplerState
             );
+
+            if (isFinalUpsample && doComposite)
+            {
+                MainGraphics.RestoreSavedTextures();
+            }
         }
 
         return skipFinalUpsample ? _blurTargets[0] : dst;

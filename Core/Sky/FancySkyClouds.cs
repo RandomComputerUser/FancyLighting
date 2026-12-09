@@ -569,11 +569,11 @@ public static class FancySkyClouds
             luminanceTarget,
             luminanceTarget,
             BlurPassCount,
+            format: SurfaceFormat.Single,
+            samplerState: samplerState,
             redOnly: true,
             additiveBlend: true,
-            additiveBlendMinLevel: 2,
-            format: SurfaceFormat.Single,
-            samplerState: samplerState
+            additiveBlendMinLevel: 2
         );
 
         _generateGradientsEffect.SetParameter(

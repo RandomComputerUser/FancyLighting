@@ -19,4 +19,5 @@ View the [Mod.Call() API documentation](ModCallAPI.md) for mod developers.
 - Increased the default starburst radius from 7 to 12
 - Decreased the default starburst strength from 4 to 3
 - Increased the maximum bloom strength from 15 to 20
+- Slightly improved the visual quality of bloom
 - Fixed a bug that caused flickering on the world generation UI when using the WorldGen Previewer mod

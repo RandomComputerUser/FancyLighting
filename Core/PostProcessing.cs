@@ -29,7 +29,6 @@ public sealed class PostProcessing
     private readonly FullscreenEffect _gammaToGammaNoDitherEffect;
     private readonly FullscreenEffect _gammaToSrgbDitherEffect;
     private readonly FullscreenEffect _gammaToSrgbNoDitherEffect;
-    private readonly FullscreenEffect _bloomCompositeEffect;
     private readonly FullscreenEffect _toneMapNaturalEffect;
     private readonly FullscreenEffect _toneMapFilmicEffect;
 
@@ -69,7 +68,6 @@ public sealed class PostProcessing
         _gammaToGammaNoDitherEffect = new(effect, "GammaToGammaNoDither");
         _gammaToSrgbDitherEffect = new(effect, "GammaToSrgbDither");
         _gammaToSrgbNoDitherEffect = new(effect, "GammaToSrgbNoDither");
-        _bloomCompositeEffect = new(effect, "BloomComposite");
         _toneMapNaturalEffect = new(effect, "ToneMapNatural");
         _toneMapFilmicEffect = new(effect, "ToneMapFilmic");
     }
@@ -387,23 +385,18 @@ public sealed class PostProcessing
                     bloomPassCount = Math.Max(bloomPassCount - 1, 1);
                 }
 
-                var bloomTarget = _blurRenderer.Blur(
+                _blurRenderer.Blur(
                     currTarget,
-                    null,
+                    nextTarget,
                     bloomPassCount,
                     zoom: cameraMode ? 1f : Main.BackgroundViewMatrix.Zoom.X,
                     additiveBlend: true,
+                    compositeStrength: bloomStrength,
                     starburstCount: doStarburst ? 6 : 0,
                     starburstPassCount: 4,
                     starburstStrength: starburstStrength,
                     starburstTipMult: starburstTipMult
                 );
-
-                _bloomCompositeEffect.SetParameter("BloomStrength", bloomStrength);
-                MainGraphics.ResetSavedTextures();
-                MainGraphics.SetTexture(8, bloomTarget, SamplerState.LinearClamp);
-                Blitter.Blit(currTarget, nextTarget, _bloomCompositeEffect);
-                MainGraphics.RestoreSavedTextures();
 
                 (currTarget, nextTarget) = (nextTarget, currTarget);
             }
