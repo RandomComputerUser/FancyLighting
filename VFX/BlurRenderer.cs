@@ -221,7 +221,7 @@ internal sealed class BlurRenderer
             if (isFinalUpsample && doComposite)
             {
                 effect = _blurUpsampleCompositeEffect.SetParameter(
-                    "Mult0",
+                    "Mult",
                     compositeStrength / 12f
                 );
 
@@ -285,9 +285,7 @@ internal sealed class BlurRenderer
 
                 _blurLineEffect
                     .SetParameter("PixelSize", offset)
-                    .SetParameter("PixelSize2", 2f * offset)
-                    .SetParameter("PixelSize3", 3f * offset)
-                    .SetParameter("Mult0", mult0)
+                    .SetParameter("Mult", mult0)
                     .SetParameter("Mult1", mult)
                     .SetParameter("Mult2", mult2)
                     .SetParameter("Mult3", mult3);

@@ -4,10 +4,8 @@ sampler BlurSampler : register(s0);
 sampler BaseTextureSampler : register(s8);
 
 float2 PixelSize;
-float2 PixelSize2;
-float2 PixelSize3;
 
-float Mult0;
+float Mult;
 float Mult1;
 float Mult2;
 float Mult3;
@@ -73,7 +71,7 @@ float4 BlurUpsampleComposite_PS(float2 coords : TEXCOORD0) : COLOR0
     blur += tex2D(BlurSampler, coords + float2(-PixelSize.x, -PixelSize.y)).rgb * 2.0;
     
     float4 color = tex2D(BaseTextureSampler, coords);
-    color.rgb += Mult0 * blur.rgb;
+    color.rgb += Mult * blur.rgb;
     return color;
 }
 
@@ -102,10 +100,10 @@ float4 BlurUpsampleRed_PS(float2 coords : TEXCOORD0) : COLOR0
 
 float4 BlurLine_PS(float2 coords : TEXCOORD0) : COLOR0
 {
-    return Mult0 * SampleOrBlack(coords)
+    return Mult * SampleOrBlack(coords)
         + Mult1 * SampleOrBlack(coords + PixelSize)
-        + Mult2 * SampleOrBlack(coords + PixelSize2)
-        + Mult3 * SampleOrBlack(coords + PixelSize3);
+        + Mult2 * SampleOrBlack(coords + 2.0 * PixelSize)
+        + Mult3 * SampleOrBlack(coords + 3.0 * PixelSize);
 }
 
 /* Techniques ***************************************************************************/
