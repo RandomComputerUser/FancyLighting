@@ -1,6 +1,7 @@
 ﻿using FancyLighting.Config.Enums;
 using FancyLighting.VFX;
 using ReLogic.Content;
+using Terraria.Graphics;
 
 namespace FancyLighting.Core;
 
@@ -21,6 +22,8 @@ public sealed class PostProcessing
     private readonly FullscreenEffect _combineLayersEffect;
     private readonly FullscreenEffect _overbrightCombineLayersEffect;
     private readonly FullscreenEffect _overbrightCombineLayersDitheredEffect;
+    private readonly FullscreenEffect _overbrightEffect;
+    private readonly FullscreenEffect _overbrightDitheredEffect;
     private readonly FullscreenEffect _overbrightCombineLayersGammaToLinearEffect;
     private readonly FullscreenEffect _overbrightCombineLayersGammaToLinearColorGradedEffect;
     private readonly FullscreenEffect _overbrightGammaToLinearEffect;
@@ -52,6 +55,8 @@ public sealed class PostProcessing
             effect,
             "OverbrightCombineLayersDithered"
         );
+        _overbrightEffect = new(effect, "Overbright");
+        _overbrightDitheredEffect = new(effect, "OverbrightDithered");
         _overbrightCombineLayersGammaToLinearEffect = new(
             effect,
             "OverbrightCombineLayersGammaToLinear"
@@ -242,8 +247,17 @@ public sealed class PostProcessing
             smoothLightingInstance.CalculateSmoothLighting(cameraMode);
             if (smoothLightingInstance.CanDrawSmoothLighting)
             {
+                var gameViewMatrix = cameraMode
+                    ? new SpriteViewMatrix(Main.graphics.GraphicsDevice)
+                    : Main.GameViewMatrix;
+                var screenPosition = cameraMode
+                    ? new(
+                        16 * MainGraphics.CameraModeArea.X,
+                        16 * MainGraphics.CameraModeArea.Y
+                    )
+                    : Main.screenPosition;
                 TexturePosition
-                    .GetScreenPosition(currTarget)
+                    .GetScreenPosition(currTarget, gameViewMatrix, screenPosition)
                     .TextureToWorldTransform(out var tileToWorldTransform);
                 (lightMapTexture, var lightMapPosition) =
                     smoothLightingInstance.GetLightMapTextureAndPosition();
@@ -255,10 +269,13 @@ public sealed class PostProcessing
                 );
             }
 
-            if (separateBackground && !hiDef)
+            if (!hiDef)
             {
                 MainGraphics.ResetSavedTextures();
-                MainGraphics.SetTexture(8, backgroundTarget, SamplerState.PointClamp);
+                if (separateBackground)
+                {
+                    MainGraphics.SetTexture(8, backgroundTarget, SamplerState.PointClamp);
+                }
                 MainGraphics.SetTexture(9, lightMapTexture, SamplerState.LinearClamp);
                 if (!disableDither)
                 {
@@ -269,9 +286,13 @@ public sealed class PostProcessing
                     currTarget,
                     nextTarget,
                     (
-                        disableDither
-                            ? _overbrightCombineLayersEffect
-                            : _overbrightCombineLayersDitheredEffect
+                        separateBackground
+                            ? disableDither
+                                ? _overbrightCombineLayersEffect
+                                : _overbrightCombineLayersDitheredEffect
+                            : disableDither
+                                ? _overbrightEffect
+                                : _overbrightDitheredEffect
                     ).SetParameter("MatrixTransform", lightMapTransform)
                 );
                 MainGraphics.RestoreSavedTextures();

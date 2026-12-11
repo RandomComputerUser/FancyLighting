@@ -1116,7 +1116,10 @@ public sealed class FancyLightingMod : Mod
         MainGraphics.EndCapture_Pre();
 
         var backgroundTarget =
-            MainGraphics.InCameraMode && !MainGraphics.CameraModeCaptureBackground
+            (
+                MainGraphics.InCameraMode
+                && MainGraphics.CameraModeSettings?.CaptureBackground is false
+            )
                 ? null
                 : _backgroundTarget;
 

@@ -188,6 +188,29 @@ float4 OverbrightCombineLayersDithered_PS(
     );
 }
 
+float4 Overbright_PS(
+    float2 coords : TEXCOORD0,
+    float2 lightTexCoord : TEXCOORD1
+) : COLOR0
+{
+    float4 color = tex2D(ScreenSampler, coords);
+    float4 lightColor = tex2D(LightMapSampler, lightTexCoord);
+    color.rgb *= max(lightColor.rgb, 1);
+    return color;
+}
+
+float4 OverbrightDithered_PS(
+    float2 coords : TEXCOORD0,
+    float2 lightTexCoord : TEXCOORD1,
+    float4 position : SV_Position
+) : COLOR0
+{
+    float4 color = tex2D(ScreenSampler, coords);
+    float4 lightColor = tex2D(LightMapSampler, lightTexCoord);
+    color.rgb *= max(lightColor.rgb, 1);
+    return OverbrightDither(position, color);
+}
+
 float4 CombineLayersGammaToLinearColor(float4 foregroundColor, float4 backgroundColor)
 {
     foregroundColor.rgb = GammaToLinearColor(foregroundColor.rgb, Exposure, GammaRatio);
@@ -361,6 +384,24 @@ technique OverbrightCombineLayersDithered
     {
         VertexShader = compile vs_3_0 Overbright_VS();
         PixelShader = compile ps_3_0 OverbrightCombineLayersDithered_PS();
+    }
+}
+
+technique Overbright
+{
+    pass Pass1
+    {
+        VertexShader = compile vs_3_0 Overbright_VS();
+        PixelShader = compile ps_3_0 Overbright_PS();
+    }
+}
+
+technique OverbrightDithered
+{
+    pass Pass1
+    {
+        VertexShader = compile vs_3_0 Overbright_VS();
+        PixelShader = compile ps_3_0 OverbrightDithered_PS();
     }
 }
 
