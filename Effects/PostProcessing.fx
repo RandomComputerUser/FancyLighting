@@ -281,6 +281,14 @@ float4 GammaToSrgbNoDither_PS(float2 coords : TEXCOORD0) : COLOR0
     return color;
 }
 
+float4 BloomComposite_PS(float2 coords : TEXCOORD0) : COLOR0
+{
+    float4 color = tex2D(ScreenSampler, coords);
+    float3 bloomColor = tex2D(BloomBlurSampler, coords).rgb;
+    color.rgb += BloomStrength * bloomColor;
+    return color;
+}
+
 float3 ToneMapColorNatural(float3 x)
 {
     const float c1 = 3.25;
@@ -425,6 +433,15 @@ technique GammaToSrgbNoDither
     {
         VertexShader = compile vs_3_0 Blit_VS();
         PixelShader = compile ps_3_0 GammaToSrgbNoDither_PS();
+    }
+}
+
+technique BloomComposite
+{    
+    pass Pass1
+    {
+        VertexShader = compile vs_3_0 Blit_VS();
+        PixelShader = compile ps_3_0 BloomComposite_PS();
     }
 }
 
