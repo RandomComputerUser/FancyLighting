@@ -17,3 +17,4 @@ View the [Mod.Call() API documentation](ModCallAPI.md) for mod developers.
 - Doubled the strength of the starburst effect
 - Adjusted the default settings for starburst
 - Enabled starburst by default (the effect still requires full HDR rendering)
+- Improved Fancy Atmosphere

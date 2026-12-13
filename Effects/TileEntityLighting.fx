@@ -256,10 +256,11 @@ float4 SmoothLightingColor(
     float3 smoothColor = lightColor * tileColor.rgb;
     float3 selector = tex2D(GlowSampler, input.GlowTexCoord).rgb;
     float4 glow = input.Color * tileColor;
+    tileColor.a *= input.Color.a;
     float3 bright = max(smoothColor, glow.rgb);
     
-    return (input.Color.a <= 0 && max(input.Color.r, max(input.Color.g, input.Color.b)) > 0)
-        ? input.Color * tileColor
+    return (tileColor.a <= 0 && max(input.Color.r, max(input.Color.g, input.Color.b)) > 0)
+        ? glow
         : float4(
             lerp(smoothColor.rgb, bright, step(2.5 / 255, selector)),
             tileColor.a
@@ -278,10 +279,11 @@ float4 SmoothLightingColorDithered(
     float3 smoothColor = Dithered(input.Position, lightColor * tileColor.rgb);
     float3 selector = tex2D(GlowSampler, input.GlowTexCoord).rgb;
     float4 glow = input.Color * tileColor;
+    tileColor.a *= input.Color.a;
     float3 bright = max(smoothColor, glow.rgb);
     
-    return (input.Color.a <= 0 && max(input.Color.r, max(input.Color.g, input.Color.b)) > 0)
-        ? input.Color * tileColor
+    return (tileColor.a <= 0 && max(input.Color.r, max(input.Color.g, input.Color.b)) > 0)
+        ? glow
         : float4(
             lerp(smoothColor.rgb, bright, step(2.5 / 255, selector)),
             tileColor.a

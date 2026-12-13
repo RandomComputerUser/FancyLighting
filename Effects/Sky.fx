@@ -37,6 +37,7 @@ float4 Dithered(float2 position, float4 color)
 float4 CalculateSkyColor(float2 coords)
 {
     float t = Smootherstep(coords.y);
+    t *= t;
     float3 color = AtmosphereColorCoefficients0
         + t * (
             AtmosphereColorCoefficients1
@@ -64,7 +65,7 @@ void Sky_VS(
 )
 {
     screenPos = position;
-    texCoord.y = (texCoord.y - LowSkyLevel) / (HighSkyLevel - LowSkyLevel);
+    texCoord.y = (texCoord.y - HighSkyLevel) / (LowSkyLevel - HighSkyLevel);
 }
 
 /* Pixel shaders ************************************************************************/
