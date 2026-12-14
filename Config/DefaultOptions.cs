@@ -59,7 +59,7 @@ public static class DefaultOptions
     public const int BloomStrength = 3;
     public const bool UseStarburstEffect = true;
     public const int StarburstLength = 5;
-    public const int StarburstStrength = 10;
+    public const int StarburstStrength = 8;
 
     // Ambient Occlusion
     public const bool UseAmbientOcclusion = true;
