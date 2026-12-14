@@ -17,4 +17,11 @@ internal static class VectorUtils
         float scaleFactor,
         out Vector3 result
     ) => result = (scaleFactor * value1.ToSystemVector3()).ToXnaVector3();
+
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
+    public static Vector2 CosSin(double angle)
+    {
+        var (sinAngle, cosAngle) = Math.SinCos(angle);
+        return new((float)cosAngle, (float)sinAngle);
+    }
 }

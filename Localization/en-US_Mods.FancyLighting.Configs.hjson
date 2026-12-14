@@ -224,7 +224,7 @@ PreferencesConfig: {
 	# Smooth Lighting
 	
 	NormalMapsIntensity: {
-		Label: Normal Maps Strength
+		Label: Normal Map Strength
 		Tooltip:
 			'''
 			The strength of rendered normal maps
@@ -251,7 +251,7 @@ PreferencesConfig: {
 			'''
 			Display light in grayscale
 
-			Enable to remove all color from light
+			Enable to remove all color from lighting
 			'''
 	}
 
@@ -342,6 +342,42 @@ PreferencesConfig: {
 			Higher values result in a brighter glow around bright objects
 
 			{$Snippets.RequireRenderModeFullHdr}
+			'''
+	}
+
+	UseStarburstEffect: {
+		Label: Starburst
+		Tooltip:
+			'''
+			Render diffraction spikes
+
+			Adds a starburst effect radiating from bright objects in addition to bloom
+
+			{$Snippets.RequireRequireRenderModeFullHdrAndHdrBloom}
+			'''
+	}
+
+	StarburstLength: {
+		Label: Starburst Radius
+		Tooltip:
+			'''
+			The size of the starburst effect
+
+			Higher values result in longer diffraction spikes
+
+			{$Snippets.RequireRequireRenderModeFullHdrAndHdrBloom}
+			'''
+	}
+
+	StarburstStrength: {
+		Label: Starburst Strength
+		Tooltip:
+			'''
+			The strength of the starburst effect
+
+			Higher values result in more pronounced diffraction spikes
+
+			{$Snippets.RequireRequireRenderModeFullHdrAndHdrBloom}
 			'''
 	}
 
@@ -822,6 +858,7 @@ Snippets: {
 	FancySkyLightColors: "{$LightingConfig.UseFancySkyColors.Label}"
 	FancySkyLightShading: "{$LightingConfig.UseFancySkyLighting.Label}"
 	ToneMappingOperator: "{$PreferencesConfig.ToneMappingOperator.Label}"
+	HdrBloom: "{$PreferencesConfig.HdrBloom.Label}"
 	BasicHdr: "{$RenderMode.BicubicOverbright.Label}"
 	FullHdr: "{$RenderMode.EnhancedHdr.Label}"
 	RequireRenderModeHdr: "[c/FF00FF:{$Snippets.RenderMode}] [c/FF80FF:must be set to] [c/FF00FF:{$Snippets.BasicHdr}] [c/FF80FF:or] [c/FF00FF:{$Snippets.FullHdr}] [c/FF80FF:for this setting to have an effect]"
@@ -833,4 +870,5 @@ Snippets: {
 	RequireFancyAtmosphereOrFullHdr: "[c/FF00FF:{$Snippets.FancyAtmosphere}] [c/FF80FF:or] [c/FF00FF:{$Snippets.FullHdr}] [c/FF80FF:must be] [c/FF00FF:enabled] [c/FF80FF:for this setting to have an effect]"
 	RequireFancySkyLightShading: "[c/FF00FF:{$Snippets.FancySkyLightShading}] [c/FF80FF:must be] [c/FF00FF:enabled] [c/FF80FF:for this setting to have an effect]"
 	NoEffectLinearToneMapping: "[c/FF80FF:This setting has no effect when] [c/FF00FF:{$Snippets.ToneMappingOperator}] [c/FF80FF:is set to] [c/FF00FF:{$ToneMappingPreset.Linear.Label}]"
+	RequireRequireRenderModeFullHdrAndHdrBloom: "[c/FF00FF:{$Snippets.FullHdr}] [c/FF80FF:and] [c/FF00FF:{$Snippets.HdrBloom}] [c/FF80FF:must be] [c/FF00FF:enabled] [c/FF80FF:for this setting to have an effect]"
 }

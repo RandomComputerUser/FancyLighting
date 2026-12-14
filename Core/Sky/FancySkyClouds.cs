@@ -161,11 +161,7 @@ public static class FancySkyClouds
             .SetParameter("ShadowColorSlope", shadowColorSlope)
             .SetParameter(
                 "SkyLightGradient",
-                -normalMapSkyGradientMult
-                    * new Vector2(
-                        (float)Math.Cos(skyLightAngle),
-                        (float)Math.Sin(skyLightAngle)
-                    )
+                -normalMapSkyGradientMult * VectorUtils.CosSin(skyLightAngle)
             )
             .SetParameter("SkyLightMult", Mix * (float)skyLightMult);
 
@@ -573,11 +569,11 @@ public static class FancySkyClouds
             luminanceTarget,
             luminanceTarget,
             BlurPassCount,
+            format: SurfaceFormat.Single,
+            samplerState: samplerState,
             redOnly: true,
             additiveBlend: true,
-            additiveBlendMinLevel: 2,
-            format: SurfaceFormat.Single,
-            samplerState: samplerState
+            additiveBlendMinLevel: 2
         );
 
         _generateGradientsEffect.SetParameter(

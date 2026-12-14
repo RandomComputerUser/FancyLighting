@@ -5,14 +5,14 @@ namespace FancyLighting.Common.Graphics;
 
 internal static class MainGraphics
 {
-    public static bool DoingCapture { get; set; }
+    public static bool DoingCapture { get; private set; }
 
     public static RenderTarget2D ScreenTarget;
     public static RenderTarget2D ScreenTargetSwap;
 
     public static bool InCameraMode { get; private set; }
-    public static bool CameraModeCaptureBackground { get; private set; }
-    public static CaptureBiome CameraModeBiome { get; private set; }
+    public static Rectangle CameraModeArea { get; private set; }
+    public static CaptureSettings CameraModeSettings { get; private set; }
     private static object _captureCamera;
 
     private static FieldInfo _field_activeSettings;
@@ -36,7 +36,7 @@ internal static class MainGraphics
         ScreenTarget = null;
         ScreenTargetSwap = null;
 
-        CameraModeBiome = null;
+        CameraModeSettings = null;
         _captureCamera = null;
 
         _field_filterFrameBuffer1 = null;
@@ -147,6 +147,7 @@ internal static class MainGraphics
         {
             InCameraMode = false;
             _captureCamera = null;
+            CameraModeSettings = null;
         }
     }
 
@@ -157,11 +158,10 @@ internal static class MainGraphics
         CaptureSettings settings
     )
     {
-        CameraModeCaptureBackground = settings.CaptureBackground;
-        CameraModeBiome = settings.Biome;
+        CameraModeArea = area;
+        CameraModeSettings = settings;
         ModContent.GetInstance<SettingsSystem>()?.SettingsUpdate();
         orig(self, area, settings);
-        CameraModeBiome = null;
     }
 
     public static void ResetSavedTextures() => _savedTextures.Clear();

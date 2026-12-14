@@ -14,19 +14,19 @@ public struct AtmosphereColorSet(Vector3 lowColor, Vector3 middleColor, Vector3 
             coefficients.Coefficients0.X,
             coefficients.Coefficients1.X,
             coefficients.Coefficients2.X
-        ) = CalculateCoefficients(LowColor.X, MiddleColor.X, HighColor.X);
+        ) = CalculateCoefficients(HighColor.X, MiddleColor.X, LowColor.X);
         Main.NewText("green");
         (
             coefficients.Coefficients0.Y,
             coefficients.Coefficients1.Y,
             coefficients.Coefficients2.Y
-        ) = CalculateCoefficients(LowColor.Y, MiddleColor.Y, HighColor.Y);
+        ) = CalculateCoefficients(HighColor.Y, MiddleColor.Y, LowColor.Y);
         Main.NewText("blue");
         (
             coefficients.Coefficients0.Z,
             coefficients.Coefficients1.Z,
             coefficients.Coefficients2.Z
-        ) = CalculateCoefficients(LowColor.Z, MiddleColor.Z, HighColor.Z);
+        ) = CalculateCoefficients(HighColor.Z, MiddleColor.Z, LowColor.Z);
         return coefficients;
     }
 

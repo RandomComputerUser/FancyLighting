@@ -58,7 +58,7 @@ public sealed class AmbientOcclusion
             Main.instance.TilesRenderer.PreDrawTiles(true, false, true);
             Main.instance.TilesRenderer.PreDrawTiles(false, false, true);
 
-            var biome = MainGraphics.CameraModeBiome;
+            var biome = MainGraphics.CameraModeSettings?.Biome;
             var waterStyleOverride = biome is null
                 ? -1
                 : (Main.bloodMoon ? 9 : biome.WaterStyle);

@@ -42,7 +42,7 @@ public class NaturalAtmosphereColorGradientSet : LoadableAtmosphereColorGradient
             new(0.10f, 0.13f, 0.30f)
         );
         var sunriseSunsetColors = new AtmosphereColorSet(
-            new(1.00f, 0.70f, 0.30f),
+            new(1.00f, 0.70f, 0.25f),
             new(0.60f, 0.70f, 0.80f),
             new(0.15f, 0.20f, 0.50f)
         );

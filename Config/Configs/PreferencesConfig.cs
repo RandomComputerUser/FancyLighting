@@ -19,9 +19,13 @@ public sealed class PreferencesConfig : ModConfig
 
     public float ExposureMult() => MathF.Pow(2f, Exposure / 10f);
 
+    public double VibranceIncrease() => VibranceBoost / 75.0;
+
     public float BloomLerp() => 0.005f * BloomStrength;
 
-    public double VibranceIncrease() => VibranceBoost / 75.0;
+    public float StarburstMult() => 0.01f * StarburstStrength;
+
+    public double StarburstTipMult() => Math.Pow(1e-8, 15.0 / StarburstLength);
 
     public float AmbientOcclusionPower() => AmbientOcclusionIntensity / 100f;
 
@@ -118,10 +122,23 @@ public sealed class PreferencesConfig : ModConfig
     [DrawTicks]
     public int BloomRadius { get; set; }
 
-    [Range(1, 15)]
+    [Range(1, 20)]
     [DefaultValue(DefaultOptions.BloomStrength)]
     [Slider]
     public int BloomStrength { get; set; }
+
+    [DefaultValue(DefaultOptions.UseStarburstEffect)]
+    public bool UseStarburstEffect { get; set; }
+
+    [Range(1, 15)]
+    [DefaultValue(DefaultOptions.StarburstLength)]
+    [Slider]
+    public int StarburstLength { get; set; }
+
+    [Range(1, 20)]
+    [DefaultValue(DefaultOptions.StarburstStrength)]
+    [Slider]
+    public int StarburstStrength { get; set; }
 
     // Ambient Occlusion
 

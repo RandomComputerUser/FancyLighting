@@ -14,8 +14,8 @@ public sealed class FancySkyRendering
     private readonly FullscreenEffect _skyDitheredEffect;
     private readonly SpriteBatchEffect _sunEffect;
 
-    private const float FadeBegin = 0.08f;
-    private const float FadeHeight = 0.50f;
+    private const float FadeBegin = 0.00f;
+    private const float FadeHeight = 0.60f;
 
     /// <summary>
     /// Modify the colors of the sky used in Fancy Atmosphere.
@@ -135,7 +135,7 @@ public sealed class FancySkyRendering
         var highLevel = ((float)bgTopY / target.Height) + FadeBegin;
         if (Main.gameMenu)
         {
-            highLevel -= 0.10f;
+            highLevel -= 0.12f;
         }
         var lowLevel = highLevel + FadeHeight;
 
@@ -212,7 +212,8 @@ public sealed class FancySkyRendering
         if (!Main.gameMenu && !MainGraphics.InCameraMode)
         {
             // shift sun/moon downward
-            sceneArea.bgTopY += (int)Math.Round(25f * Main.BackgroundViewMatrix.Zoom.Y);
+            sceneArea.bgTopY += (int)
+                Math.Round(25f * SettingsSystem._fancyAtmosphereBackgroundZoom);
         }
 
         if (!Main.eclipse)

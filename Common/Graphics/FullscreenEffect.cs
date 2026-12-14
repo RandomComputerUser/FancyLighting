@@ -6,6 +6,12 @@ internal class FullscreenEffect(
     EffectFeatures features = EffectFeatures.None
 ) : FancyEffect(effect, techniqueName, features)
 {
+    public new FullscreenEffect SetParameter(string parameterName, int value)
+    {
+        base.SetParameter(parameterName, value);
+        return this;
+    }
+
     public new FullscreenEffect SetParameter(string parameterName, float value)
     {
         base.SetParameter(parameterName, value);

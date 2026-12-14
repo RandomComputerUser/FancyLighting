@@ -1,4 +1,6 @@
-﻿namespace FancyLighting.Common.Graphics;
+﻿using Terraria.Graphics;
+
+namespace FancyLighting.Common.Graphics;
 
 internal record struct TexturePosition(
     Vector2 TopLeftWorldCoords,
@@ -6,15 +8,22 @@ internal record struct TexturePosition(
     Vector2 TopToBottomLength
 )
 {
-    public static TexturePosition GetScreenPosition(Texture2D screenTarget)
+    public static TexturePosition GetScreenPosition(Texture2D screenTarget) =>
+        GetScreenPosition(screenTarget, Main.GameViewMatrix, Main.screenPosition);
+
+    public static TexturePosition GetScreenPosition(
+        Texture2D screenTarget,
+        SpriteViewMatrix gameViewMatrix,
+        Vector2 screenPosition
+    )
     {
         var viewport = new Viewport(0, 0, screenTarget.Width, screenTarget.Height);
-        Main.GameViewMatrix.SetViewportOverride(viewport);
-        var transform = Main.GameViewMatrix.TransformationMatrix;
-        Main.GameViewMatrix.ClearViewportOverride();
+        gameViewMatrix.SetViewportOverride(viewport);
+        var transform = gameViewMatrix.TransformationMatrix;
+        gameViewMatrix.ClearViewportOverride();
         MatrixUtils.Invert2x2HomogeneousTransformation(ref transform);
         return new(
-            new Vector2(transform.M41, transform.M42) + Main.screenPosition,
+            new Vector2(transform.M41, transform.M42) + screenPosition,
             screenTarget.Width * new Vector2(transform.M11, transform.M12),
             screenTarget.Height * new Vector2(transform.M21, transform.M22)
         );

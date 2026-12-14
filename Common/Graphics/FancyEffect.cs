@@ -63,6 +63,12 @@ internal class FancyEffect
         return this;
     }
 
+    public FancyEffect SetParameter(string parameterName, int value)
+    {
+        Effect.Parameters[parameterName]?.SetValue(value);
+        return this;
+    }
+
     public FancyEffect SetParameter(string parameterName, float value)
     {
         Effect.Parameters[parameterName]?.SetValue(value);
