@@ -258,7 +258,7 @@ float4 SmoothLightingColor(
     float4 glow = input.Color * tileColor;
     float3 bright = max(smoothColor, glow.rgb);
     
-    return (tileColor.a <= 0 && max(input.Color.r, max(input.Color.g, input.Color.b)) > 0)
+    return (input.Color.a <= 0 && max(input.Color.r, max(input.Color.g, input.Color.b)) > 0)
         ? glow
         : float4(
             lerp(smoothColor.rgb, bright, step(2.5 / 255, selector)),
@@ -280,7 +280,7 @@ float4 SmoothLightingColorDithered(
     float4 glow = input.Color * tileColor;
     float3 bright = max(smoothColor, glow.rgb);
     
-    return (tileColor.a <= 0 && max(input.Color.r, max(input.Color.g, input.Color.b)) > 0)
+    return (input.Color.a <= 0 && max(input.Color.r, max(input.Color.g, input.Color.b)) > 0)
         ? glow
         : float4(
             lerp(smoothColor.rgb, bright, step(2.5 / 255, selector)),
