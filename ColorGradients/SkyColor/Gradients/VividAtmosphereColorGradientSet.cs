@@ -27,8 +27,8 @@ public class VividAtmosphereColorGradientSet : LoadableAtmosphereColorGradientSe
         var sunsetTime = noonTime + 6.75;
 
         var nightColors = new AtmosphereColorSet(
-            new(0.03f, 0.06f, 0.12f),
             new(0.02f, 0.04f, 0.10f),
+            new(0.015f, 0.03f, 0.09f),
             new(0.01f, 0.02f, 0.08f)
         );
         var nightColors2 = new AtmosphereColorSet(

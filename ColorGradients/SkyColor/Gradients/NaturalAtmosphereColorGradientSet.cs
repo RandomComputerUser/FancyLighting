@@ -27,8 +27,8 @@ public class NaturalAtmosphereColorGradientSet : LoadableAtmosphereColorGradient
         var sunsetTime = noonTime + 6.75;
 
         var nightColors = new AtmosphereColorSet(
-            new(0.03f, 0.06f, 0.10f),
             new(0.02f, 0.04f, 0.08f),
+            new(0.015f, 0.03f, 0.07f),
             new(0.01f, 0.02f, 0.06f)
         );
         var nightColors2 = new AtmosphereColorSet(
@@ -39,7 +39,7 @@ public class NaturalAtmosphereColorGradientSet : LoadableAtmosphereColorGradient
         var nightColors1 = new AtmosphereColorSet(
             new(0.70f, 0.50f, 0.20f),
             new(0.40f, 0.50f, 0.60f),
-            new(0.10f, 0.13f, 0.30f)
+            new(0.08f, 0.10f, 0.25f)
         );
         var sunriseSunsetColors = new AtmosphereColorSet(
             new(1.00f, 0.70f, 0.25f),
