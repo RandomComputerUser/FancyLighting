@@ -9,6 +9,7 @@ float Mult;
 float Mult1;
 float Mult2;
 float Mult3;
+float Mult4;
 
 /* Helper functions *********************************************************************/
 
@@ -98,12 +99,21 @@ float4 BlurUpsampleRed_PS(float2 coords : TEXCOORD0) : COLOR0
     return float4((1.0 / 12) * sum, 0, 0, 1);
 }
 
-float4 BlurLine_PS(float2 coords : TEXCOORD0) : COLOR0
+float4 BlurRay4_PS(float2 coords : TEXCOORD0) : COLOR0
 {
     return Mult * SampleOrBlack(coords)
         + Mult1 * SampleOrBlack(coords + PixelSize)
         + Mult2 * SampleOrBlack(coords + 2.0 * PixelSize)
         + Mult3 * SampleOrBlack(coords + 3.0 * PixelSize);
+}
+
+float4 BlurRay5_PS(float2 coords : TEXCOORD0) : COLOR0
+{
+    return Mult * SampleOrBlack(coords)
+        + Mult1 * SampleOrBlack(coords + PixelSize)
+        + Mult2 * SampleOrBlack(coords + 2.0 * PixelSize)
+        + Mult3 * SampleOrBlack(coords + 3.0 * PixelSize)
+        + Mult4 * SampleOrBlack(coords + 4.0 * PixelSize);
 }
 
 /* Techniques ***************************************************************************/
@@ -153,11 +163,20 @@ technique BlurUpsampleRed
     }
 }
 
-technique BlurLine
+technique BlurRay4
 {
     pass Pass1
     {
         VertexShader = compile vs_3_0 Blit_VS();
-        PixelShader = compile ps_3_0 BlurLine_PS();
+        PixelShader = compile ps_3_0 BlurRay4_PS();
+    }
+}
+
+technique BlurRay5
+{
+    pass Pass1
+    {
+        VertexShader = compile vs_3_0 Blit_VS();
+        PixelShader = compile ps_3_0 BlurRay5_PS();
     }
 }

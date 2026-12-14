@@ -7,7 +7,8 @@ internal sealed class BlurRenderer
     private static FullscreenEffect _blurUpsampleCompositeEffect;
     private static FullscreenEffect _blurDownsampleRedEffect;
     private static FullscreenEffect _blurUpsampleRedEffect;
-    private static FullscreenEffect _blurLineEffect;
+    private static FullscreenEffect _blurRay4Effect;
+    private static FullscreenEffect _blurRay5Effect;
 
     private RenderTarget2D[] _blurTargets;
     private int _baseWidth;
@@ -25,7 +26,8 @@ internal sealed class BlurRenderer
         _blurUpsampleCompositeEffect = new(effect, "BlurUpsampleComposite");
         _blurDownsampleRedEffect = new(effect, "BlurDownsampleRed");
         _blurUpsampleRedEffect = new(effect, "BlurUpsampleRed");
-        _blurLineEffect = new(effect, "BlurLine");
+        _blurRay4Effect = new(effect, "BlurRay4");
+        _blurRay5Effect = new(effect, "BlurRay5");
     }
 
     internal static void Unload()
@@ -35,7 +37,8 @@ internal sealed class BlurRenderer
         _blurUpsampleCompositeEffect = null;
         _blurDownsampleRedEffect = null;
         _blurUpsampleRedEffect = null;
-        _blurLineEffect = null;
+        _blurRay4Effect = null;
+        _blurRay5Effect = null;
     }
 
     public void Dispose()
@@ -138,9 +141,8 @@ internal sealed class BlurRenderer
         int additiveBlendMinLevel = 0,
         float compositeStrength = 0f,
         int starburstCount = 0,
-        int starburstPassCount = 0,
         float starburstStrength = 0f,
-        float starburstTipMult = 0f
+        double starburstTipMult = 0.0
     )
     {
         passCount = Math.Clamp(passCount, 1, 5);
@@ -167,11 +169,9 @@ internal sealed class BlurRenderer
 
         var doComposite = compositeStrength != 0f && !skipFinalUpsample && !redOnly;
 
-        starburstPassCount = Math.Clamp(starburstPassCount, 0, 5);
         var starburstPass = 0;
         var doStarbursts =
             starburstCount > 0
-            && starburstPassCount > 0
             && starburstStrength > 0f
             && additiveBlend
             && EnsureStarburstTargets(starburstPass);
@@ -203,7 +203,6 @@ internal sealed class BlurRenderer
                 _starburstTarget1,
                 _starburstTarget2,
                 starburstCount,
-                starburstPassCount,
                 starburstStrength,
                 starburstTipMult
             );
@@ -260,12 +259,27 @@ internal sealed class BlurRenderer
         RenderTarget2D tmp1,
         RenderTarget2D tmp2,
         int count,
-        int passCount,
         float strength,
-        float tipMult
+        double tipMult
     )
     {
-        var decay = (float)Math.Pow(tipMult, 1.0 / Math.Pow(4.0, passCount));
+        int tapCount;
+        int passCount;
+        FullscreenEffect effect;
+        if (Math.Pow(tipMult, 125.0 / 256.0) <= 1e-9)
+        {
+            tapCount = 5;
+            passCount = 3;
+            effect = _blurRay5Effect;
+        }
+        else
+        {
+            tapCount = 4;
+            passCount = 4;
+            effect = _blurRay4Effect;
+        }
+
+        var decay = Math.Pow(tipMult, 1.0 / 256.0);
         var angleMult = (float)(Math.Tau / count);
 
         for (var spike = 0; spike < count; ++spike)
@@ -278,17 +292,20 @@ internal sealed class BlurRenderer
             {
                 var isLastPass = pass + 1 == passCount;
 
-                var mult0 = isLastPass ? strength : 1f;
-                mult *= mult0;
-                var mult2 = mult * mult;
-                var mult3 = mult2 * mult;
+                var baseMult = isLastPass ? strength : 1f;
+                effect.SetParameter("PixelSize", offset).SetParameter("Mult", baseMult);
 
-                _blurLineEffect
-                    .SetParameter("PixelSize", offset)
-                    .SetParameter("Mult", mult0)
-                    .SetParameter("Mult1", mult)
-                    .SetParameter("Mult2", mult2)
-                    .SetParameter("Mult3", mult3);
+                var multParam = mult * baseMult;
+                effect.SetParameter("Mult1", (float)multParam);
+                multParam *= mult;
+                effect.SetParameter("Mult2", (float)multParam);
+                multParam *= mult;
+                effect.SetParameter("Mult3", (float)multParam);
+                if (tapCount >= 5)
+                {
+                    multParam *= mult;
+                    effect.SetParameter("Mult4", (float)multParam);
+                }
 
                 Blitter.Blit(
                     pass == 0 ? src : tmp1,
@@ -297,12 +314,12 @@ internal sealed class BlurRenderer
                     blendState: isLastPass
                         ? CustomBlendStates.TrueAdditive
                         : BlendState.Opaque,
-                    effect: _blurLineEffect
+                    effect: effect
                 );
                 (tmp1, tmp2) = (tmp2, tmp1);
 
-                offset *= 4f;
-                mult *= mult3;
+                offset *= tapCount;
+                mult *= multParam;
             }
         }
     }

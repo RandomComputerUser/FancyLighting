@@ -25,7 +25,7 @@ public sealed class PreferencesConfig : ModConfig
 
     public float StarburstMult() => 0.01f * StarburstStrength;
 
-    public float StarburstTipMult() => (float)Math.Pow(1e-8, 15.0 / StarburstLength);
+    public double StarburstTipMult() => Math.Pow(1e-8, 15.0 / StarburstLength);
 
     public float AmbientOcclusionPower() => AmbientOcclusionIntensity / 100f;
 

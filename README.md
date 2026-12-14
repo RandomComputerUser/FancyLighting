@@ -17,4 +17,6 @@ View the [Mod.Call() API documentation](ModCallAPI.md) for mod developers.
 - Doubled the strength of the starburst effect
 - Adjusted the default settings for starburst
 - Enabled starburst by default (the effect still requires full HDR rendering)
+- Made a minor optimization to starburst
+- Fixed a bug causing diffraction spikes to not render with a low starburst radius
 - Improved Fancy Atmosphere

@@ -397,8 +397,8 @@ public sealed class PostProcessing
                 );
                 var starburstTipMult = Math.Clamp(
                     PreferencesConfig.Instance.StarburstTipMult(),
-                    0f,
-                    1e-8f
+                    0.0,
+                    1e-8
                 );
 
                 var doStarburst = PreferencesConfig.Instance.UseStarburstEffect;
@@ -416,7 +416,6 @@ public sealed class PostProcessing
                     additiveBlend: true,
                     compositeStrength: doStarburst ? bloomStrength : 0f,
                     starburstCount: doStarburst ? 6 : 0,
-                    starburstPassCount: 4,
                     starburstStrength: starburstStrength,
                     starburstTipMult: starburstTipMult
                 );
