@@ -14,3 +14,4 @@ View the [Mod.Call() API documentation](ModCallAPI.md) for mod developers.
 ## Latest Version
 
 ### v1.2.14 (2026-12-??)
+- Fixed a bug with starburst that occurred in the Abyss from Calamity Mod

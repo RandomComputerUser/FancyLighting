@@ -217,12 +217,14 @@ internal sealed class BlurRenderer
             var nextBlurTarget = isFinalUpsample ? dst! : _blurTargets[i - 1];
 
             FullscreenEffect effect;
+            BlendState blendState;
             if (isFinalUpsample && doComposite)
             {
                 effect = _blurUpsampleCompositeEffect.SetParameter(
                     "Mult",
                     compositeStrength / 12f
                 );
+                blendState = BlendState.Opaque;
 
                 MainGraphics.ResetSavedTextures();
                 MainGraphics.SetTexture(8, src, SamplerState.LinearClamp);
@@ -230,6 +232,8 @@ internal sealed class BlurRenderer
             else
             {
                 effect = upsampleEffect;
+                blendState =
+                    i < additiveBlendMinLevel ? BlendState.Opaque : upsampleBlend;
             }
             effect.SetParameter(
                 "PixelSize",
@@ -240,7 +244,7 @@ internal sealed class BlurRenderer
                 currBlurTarget,
                 nextBlurTarget,
                 effect,
-                blendState: i < additiveBlendMinLevel ? BlendState.Opaque : upsampleBlend,
+                blendState: blendState,
                 samplerState: samplerState
             );
 
