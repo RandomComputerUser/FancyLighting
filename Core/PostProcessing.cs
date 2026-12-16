@@ -28,13 +28,19 @@ public sealed class PostProcessing
     private readonly FullscreenEffect _overbrightCombineLayersGammaToLinearColorGradedEffect;
     private readonly FullscreenEffect _overbrightGammaToLinearEffect;
     private readonly FullscreenEffect _overbrightGammaToLinearColorGradedEffect;
+    private readonly FullscreenEffect _toneMapNaturalToGammaDitherEffect;
+    private readonly FullscreenEffect _toneMapNaturalToGammaNoDitherEffect;
+    private readonly FullscreenEffect _toneMapNaturalToSrgbDitherEffect;
+    private readonly FullscreenEffect _toneMapNaturalToSrgbNoDitherEffect;
+    private readonly FullscreenEffect _toneMapFilmicToGammaDitherEffect;
+    private readonly FullscreenEffect _toneMapFilmicToGammaNoDitherEffect;
+    private readonly FullscreenEffect _toneMapFilmicToSrgbDitherEffect;
+    private readonly FullscreenEffect _toneMapFilmicToSrgbNoDitherEffect;
     private readonly FullscreenEffect _gammaToGammaDitherEffect;
     private readonly FullscreenEffect _gammaToGammaNoDitherEffect;
     private readonly FullscreenEffect _gammaToSrgbDitherEffect;
     private readonly FullscreenEffect _gammaToSrgbNoDitherEffect;
     private readonly FullscreenEffect _bloomCompositeEffect;
-    private readonly FullscreenEffect _toneMapNaturalEffect;
-    private readonly FullscreenEffect _toneMapFilmicEffect;
 
     private readonly BlurRenderer _blurRenderer = new();
 
@@ -70,13 +76,22 @@ public sealed class PostProcessing
             effect,
             "OverbrightGammaToLinearColorGraded"
         );
+        _toneMapNaturalToGammaDitherEffect = new(effect, "ToneMapNaturalToGammaDither");
+        _toneMapNaturalToGammaNoDitherEffect = new(
+            effect,
+            "ToneMapNaturalToGammaNoDither"
+        );
+        _toneMapNaturalToSrgbDitherEffect = new(effect, "ToneMapNaturalToSrgbDither");
+        _toneMapNaturalToSrgbNoDitherEffect = new(effect, "ToneMapNaturalToSrgbNoDither");
+        _toneMapFilmicToGammaDitherEffect = new(effect, "ToneMapFilmicToGammaDither");
+        _toneMapFilmicToGammaNoDitherEffect = new(effect, "ToneMapFilmicToGammaNoDither");
+        _toneMapFilmicToSrgbDitherEffect = new(effect, "ToneMapFilmicToSrgbDither");
+        _toneMapFilmicToSrgbNoDitherEffect = new(effect, "ToneMapFilmicToSrgbNoDither");
         _gammaToGammaDitherEffect = new(effect, "GammaToGammaDither");
         _gammaToGammaNoDitherEffect = new(effect, "GammaToGammaNoDither");
         _gammaToSrgbDitherEffect = new(effect, "GammaToSrgbDither");
         _gammaToSrgbNoDitherEffect = new(effect, "GammaToSrgbNoDither");
         _bloomCompositeEffect = new(effect, "BloomComposite");
-        _toneMapNaturalEffect = new(effect, "ToneMapNatural");
-        _toneMapFilmicEffect = new(effect, "ToneMapFilmic");
     }
 
     internal void Unload()
@@ -228,8 +243,7 @@ public sealed class PostProcessing
         var cameraMode = MainGraphics.InCameraMode;
         var tmo = PreferencesConfig.Instance.ToneMappingOperator;
         var doColorGrading = hiDef && PreferencesConfig.Instance.VibranceBoost != 0;
-        var customGamma =
-            (!cameraMode && PreferencesConfig.Instance.UseCustomGamma()) || hiDef;
+        var customGamma = !cameraMode && PreferencesConfig.Instance.UseCustomGamma();
         var srgb = !cameraMode && PreferencesConfig.Instance.UseSrgb;
         var gamma = ContentGamma();
         var disableDither =
@@ -430,27 +444,9 @@ public sealed class PostProcessing
 
                 (currTarget, nextTarget) = (nextTarget, currTarget);
             }
-
-            var toneMappingEffect = tmo switch
-            {
-                ToneMappingPreset.Natural => _toneMapNaturalEffect,
-                ToneMappingPreset.Filmic => _toneMapFilmicEffect,
-                _ => null,
-            };
-
-            if (toneMappingEffect is not null)
-            {
-                SetToneMappingParameters(
-                    toneMappingEffect,
-                    PreferencesConfig.Instance.HighlightBoost / 5f
-                );
-                Blitter.Blit(currTarget, nextTarget, toneMappingEffect);
-
-                (currTarget, nextTarget) = (nextTarget, currTarget);
-            }
         }
 
-        if (customGamma || srgb)
+        if (hiDef || customGamma || srgb)
         {
             var outputGamma = cameraMode
                 ? DefaultGamma
@@ -460,17 +456,56 @@ public sealed class PostProcessing
                 gamma /= outputGamma;
             }
 
-            // in camera mode, the background can be transparent, so we can't use the no-alpha effect
-            // otherwise using the no-alpha effect makes things simpler
-            var effect = srgb
-                ? disableDither
-                    ? _gammaToSrgbNoDitherEffect
-                    : _gammaToSrgbDitherEffect
-                : disableDither
-                    ? _gammaToGammaNoDitherEffect
-                    : _gammaToGammaDitherEffect.SetParameter("OutputGamma", outputGamma);
+            FullscreenEffect effect = null;
+            if (hiDef)
+            {
+                effect = tmo switch
+                {
+                    ToneMappingPreset.Natural => srgb
+                        ? disableDither
+                            ? _toneMapNaturalToSrgbNoDitherEffect
+                            : _toneMapNaturalToSrgbDitherEffect
+                        : disableDither
+                            ? _toneMapNaturalToGammaNoDitherEffect
+                            : _toneMapNaturalToGammaDitherEffect,
+                    ToneMappingPreset.Filmic => srgb
+                        ? disableDither
+                            ? _toneMapFilmicToSrgbNoDitherEffect
+                            : _toneMapFilmicToSrgbDitherEffect
+                        : disableDither
+                            ? _toneMapFilmicToGammaNoDitherEffect
+                            : _toneMapFilmicToGammaDitherEffect,
+                    _ => null,
+                };
+            }
 
-            effect.SetParameter("GammaRatio", gamma);
+            var doToneMapping = effect is not null;
+            if (doToneMapping)
+            {
+                SetToneMappingParameters(
+                    effect,
+                    PreferencesConfig.Instance.HighlightBoost / 5f
+                );
+            }
+            else
+            {
+                effect = srgb
+                    ? disableDither
+                        ? _gammaToSrgbNoDitherEffect
+                        : _gammaToSrgbDitherEffect
+                    : disableDither
+                        ? _gammaToGammaNoDitherEffect
+                        : _gammaToGammaDitherEffect;
+            }
+
+            if (!(doToneMapping && srgb))
+            {
+                effect.SetParameter("GammaRatio", gamma);
+            }
+            if (!srgb && !disableDither)
+            {
+                effect.SetParameter("OutputGamma", outputGamma);
+            }
 
             MainGraphics.ResetSavedTextures();
             if (!disableDither)

@@ -16,4 +16,5 @@ View the [Mod.Call() API documentation](ModCallAPI.md) for mod developers.
 ### v1.2.14 (2026-12-??)
 - Fixed a bug with tile entity smooth lighting that caused relics to appear too bright
 - Tweaked tile smooth lighting glow rendering to be slightly more accurate
+- Made a small optimization to full HDR rendering
 - Fixed a bug with starburst that occurred in the Abyss from Calamity Mod
