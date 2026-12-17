@@ -1720,7 +1720,7 @@ public sealed class SmoothLighting
         position.TextureToWorldTransform(out var tileToWorldTransform);
         var (lightMapTexture, lightMapPosition) = GetLightMapTextureAndPosition();
         lightMapPosition.WorldToTextureTransform(out var lightMapTransform);
-        Matrix.Multiply(
+        MatrixUtils.Multiply2x2Homogeneous(
             ref tileToWorldTransform,
             ref lightMapTransform,
             out lightMapTransform
@@ -1869,7 +1869,7 @@ public sealed class SmoothLighting
                 .VertexToWorldTransform(out var tileToWorldTransform);
             var (_, lightMapPosition) = GetLightMapTextureAndPosition();
             lightMapPosition.WorldToTextureTransform(out var lightMapTransform);
-            Matrix.Multiply(
+            MatrixUtils.Multiply2x2Homogeneous(
                 ref tileToWorldTransform,
                 ref lightMapTransform,
                 out lightMapTransform
@@ -1982,12 +1982,12 @@ public sealed class SmoothLighting
                 true
             )
             .WorldToTextureTransform(out var currMatrixTransform);
-        Matrix.Multiply(
+        MatrixUtils.Multiply2x2Homogeneous(
             ref tileToWorldTransform,
             ref prevMatrixTransform,
             out prevMatrixTransform
         );
-        Matrix.Multiply(
+        MatrixUtils.Multiply2x2Homogeneous(
             ref tileToWorldTransform,
             ref currMatrixTransform,
             out currMatrixTransform

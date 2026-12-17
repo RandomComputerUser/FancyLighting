@@ -205,7 +205,6 @@ public sealed class PostProcessing
                 );
 
                 D.M11 = MathF.Pow(D.M11, highlightBoost);
-                D.M22 = MathF.Pow(D.M22, highlightBoost);
                 D.M33 = MathF.Pow(D.M33, highlightBoost);
                 Matrix.Multiply(ref P, ref D, out colorSpaceTransform);
                 Matrix.Multiply(
@@ -276,7 +275,7 @@ public sealed class PostProcessing
                 (lightMapTexture, var lightMapPosition) =
                     smoothLightingInstance.GetLightMapTextureAndPosition();
                 lightMapPosition.WorldToTextureTransform(out lightMapTransform);
-                Matrix.Multiply(
+                MatrixUtils.Multiply2x2Homogeneous(
                     ref tileToWorldTransform,
                     ref lightMapTransform,
                     out lightMapTransform

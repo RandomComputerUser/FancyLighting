@@ -2,7 +2,7 @@
 
 internal static class MatrixUtils
 {
-    public static void Invert2x2HomogeneousTransformation(ref Matrix transform)
+    public static void Invert2x2Homogeneous(ref Matrix transform)
     {
         var det =
             ((double)transform.M11 * (double)transform.M22)
@@ -23,5 +23,32 @@ internal static class MatrixUtils
 
         transform.M41 = -(float)((inv11 * m41) + (inv21 * m42));
         transform.M42 = -(float)((inv12 * m41) + (inv22 * m42));
+    }
+
+    public static void Multiply2x2Homogeneous(
+        ref Matrix matrix1,
+        ref Matrix matrix2,
+        out Matrix result
+    )
+    {
+        var m11 = ((matrix1.M11 * matrix2.M11) + (matrix1.M12 * matrix2.M21));
+        var m12 = ((matrix1.M11 * matrix2.M12) + (matrix1.M12 * matrix2.M22));
+        var m21 = ((matrix1.M21 * matrix2.M11) + (matrix1.M22 * matrix2.M21));
+        var m22 = ((matrix1.M21 * matrix2.M12) + (matrix1.M22 * matrix2.M22));
+        var m41 = (
+            (matrix1.M41 * matrix2.M11) + (matrix1.M42 * matrix2.M21) + matrix2.M41
+        );
+        var m42 = (
+            (matrix1.M41 * matrix2.M12) + (matrix1.M42 * matrix2.M22) + matrix2.M42
+        );
+        result = default;
+        result.M11 = m11;
+        result.M12 = m12;
+        result.M21 = m21;
+        result.M22 = m22;
+        result.M33 = 1f;
+        result.M41 = m41;
+        result.M42 = m42;
+        result.M44 = 1f;
     }
 }
