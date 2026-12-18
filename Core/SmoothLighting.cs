@@ -1275,7 +1275,7 @@ public sealed class SmoothLighting
     {
         var skyLightArea = FancySkyLighting._lightMapArea;
         var useLuma =
-            LightingConfig.Instance.UseSkyLightLuma()
+            LightingConfig.Instance.FancySkyLightNormalsShadingEnabled()
             && skyLightArea == _lightMapTileArea;
 
         var length = width * height;
@@ -1406,7 +1406,7 @@ public sealed class SmoothLighting
     {
         var skyLightArea = FancySkyLighting._lightMapArea;
         var useLuma =
-            LightingConfig.Instance.UseSkyLightLuma()
+            LightingConfig.Instance.FancySkyLightNormalsShadingEnabled()
             && skyLightArea == _lightMapTileArea;
 
         var length = width * height;

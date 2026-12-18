@@ -53,7 +53,7 @@ internal sealed class SettingsSystem : ModSystem
         _lightOnly =
             LightingConfig.Instance.SmoothLightingEnabled()
             && DeveloperConfig.Instance.RenderOnlyLight;
-        _useSkyLightLuma = LightingConfig.Instance.UseSkyLightLuma();
+        _useSkyLightLuma = LightingConfig.Instance.FancySkyLightNormalsShadingEnabled();
         _fancyAtmosphereBackgroundZoom =
             LightingConfig.Instance.FancySkyRenderingEnabled()
                 ? Main.BackgroundViewMatrix.Zoom.Y

@@ -729,6 +729,7 @@ LightingConfig: {
 
 			Set to No Shading to disable this feature
 			[c/FF80FF:Normals and Object shading require] [c/FF00FF:{$Snippets.NormalMaps}] [c/FF80FF:to be] [c/FF00FF:enabled]
+			[c/FF80FF:Object shading requires] [c/FF00FF:{$Snippets.RenderMode}] [c/FF80FF:to be set to] [c/FF00FF:{$Snippets.FullHdr}]
 			'''
 	}
 }

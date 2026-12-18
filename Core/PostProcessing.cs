@@ -42,7 +42,8 @@ public sealed class PostProcessing
     private readonly FullscreenEffect _gammaToSrgbNoDitherEffect;
     private readonly FullscreenEffect _bloomCompositeEffect;
 
-    private readonly BlurRenderer _blurRenderer = new();
+    private BlurRenderer _blurRenderer;
+    private ObjectShading _objectShading;
 
     internal PostProcessing()
     {
@@ -97,6 +98,7 @@ public sealed class PostProcessing
     internal void Unload()
     {
         _blurRenderer?.Dispose();
+        _objectShading?.Dispose();
     }
 
     internal static float ContentGamma() =>
@@ -327,6 +329,23 @@ public sealed class PostProcessing
 
             if (separateBackground)
             {
+                if (
+                    LightingConfig.Instance.FancySkyLightObjectShadingEnabled()
+                    && smoothLightingInstance.CanDrawSmoothLighting
+                )
+                {
+                    _objectShading ??= new();
+                    _objectShading.RenderObjectShading(
+                        currTarget,
+                        nextTarget,
+                        smoothLightingInstance,
+                        zoom: cameraMode ? 1f : Main.BackgroundViewMatrix.Zoom.X,
+                        cameraMode: cameraMode
+                    );
+
+                    (currTarget, nextTarget) = (nextTarget, currTarget);
+                }
+
                 // The brightness of the background isn't normally affected by
                 // Lighting.GlobalBrightness (which is reduced when the player
                 // has the Darkness debuff), but I've decided to change that
@@ -421,6 +440,7 @@ public sealed class PostProcessing
                     bloomPassCount = Math.Max(bloomPassCount - 1, 1);
                 }
 
+                _blurRenderer ??= new();
                 var bloomTarget = _blurRenderer.Blur(
                     currTarget,
                     doStarburst ? nextTarget : null,

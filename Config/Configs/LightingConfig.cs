@@ -78,17 +78,13 @@ public sealed class LightingConfig : ModConfig
             FancySkyLightingMode
             is SkyLightShadingMode.NormalsAndCloudShading
                 or SkyLightShadingMode.ObjectAndNormalsAndCloudShading
-        ) && Lighting.UsingNewLighting;
+        )
+        && SmoothLightingEnabled()
+        && SimulateNormalMaps;
 
     public bool FancySkyLightObjectShadingEnabled() =>
-        (
-            FancySkyLightingMode
-            is SkyLightShadingMode.NormalsAndCloudShading
-                or SkyLightShadingMode.ObjectAndNormalsAndCloudShading
-        ) && Lighting.UsingNewLighting;
-
-    public bool UseSkyLightLuma() =>
-        FancySkyLightNormalsShadingEnabled() && SmoothLightingEnabled();
+        (FancySkyLightingMode is SkyLightShadingMode.ObjectAndNormalsAndCloudShading)
+        && HiDefFeaturesEnabled();
 
     public override void OnChanged()
     {
