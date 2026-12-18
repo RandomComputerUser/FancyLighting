@@ -106,7 +106,7 @@ The names of the entries are (this list may expand in future versions):
 - `"FancyLightingEngineGlobalIlluminationEnabled"`
 - `"FancyAtmosphereEnabled"`
 - `"FancySkyLightColorsEnabled"`
-- `"FancySkyLightShadingEnabled"`
+- `"FancySkyLightShadingMode"`
 - `"SmoothLightingActiveLightMapOverride"`
 - `"AmbientOcclusionActiveRenderState"`
 - `"RenderingOptimizationsEnabled"`

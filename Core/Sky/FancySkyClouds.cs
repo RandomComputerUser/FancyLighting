@@ -123,7 +123,7 @@ public static class FancySkyClouds
     private static void _Main_DrawSurfaceBG(On_Main.orig_DrawSurfaceBG orig, Main self)
     {
         if (
-            !LightingConfig.Instance.FancySkyLightingEnabled()
+            !LightingConfig.Instance.FancySkyLightCloudShadingEnabled()
             || !MainGraphics.DoingCapture
             || !_loaded
         )

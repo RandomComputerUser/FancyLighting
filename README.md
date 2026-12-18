@@ -20,3 +20,4 @@ View the [Mod.Call() API documentation](ModCallAPI.md) for mod developers.
 - Made sunlight/moonlight slightly bluer when it is raining heavily and Fancy Sky Light Colors is enabled
 - Fixed a bug that caused rain to affect the strength of Fancy Sky Light Shading even while in space
 - Fixed a bug with starburst that occurred in the Abyss from Calamity Mod
+- Fixed a bug with the GetConfigState mod calls that caused the state of the Fancy Atmosphere setting to be incorrectly reported

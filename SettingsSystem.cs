@@ -149,13 +149,13 @@ internal sealed class SettingsSystem : ModSystem
                 ) || LightingConfig.Instance.TileEntitySmoothLightingEnabled()
             )
         )
-        || LightingConfig.Instance.FancySkyLightingEnabled()
+        || LightingConfig.Instance.FancySkyLightCloudShadingEnabled()
         || PreferencesConfig.Instance.DepthOfField;
 
     internal static bool NeedsMainMenuCapture() =>
         (
             NeedsPostProcessing()
-            || LightingConfig.Instance.FancySkyLightingEnabled()
+            || LightingConfig.Instance.FancySkyLightCloudShadingEnabled()
             || PreferencesConfig.Instance.DepthOfField
         )
         && !(WorldGenPreviewerCompatibility._useFixes && WorldGen.generatingWorld)

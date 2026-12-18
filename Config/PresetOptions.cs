@@ -56,7 +56,8 @@ internal record PresetOptions
 
     public bool UseFancySkyColors { get; init; } = DefaultOptions.UseFancySkyColors;
 
-    public bool UseFancySkyLighting { get; init; } = DefaultOptions.UseFancySkyLighting;
+    public SkyLightShadingMode FancySkyLightingMode { get; init; } =
+        DefaultOptions.FancySkyLightingMode;
 
     public PresetOptions() { }
 
@@ -82,7 +83,7 @@ internal record PresetOptions
 
         UseFancySkyRendering = config.UseFancySkyRendering;
         UseFancySkyColors = config.UseFancySkyColors;
-        UseFancySkyLighting = config.UseFancySkyLighting;
+        FancySkyLightingMode = config.FancySkyLightingMode;
     }
 
     public static PresetOptions VanillaPresetOptions =>
@@ -103,7 +104,7 @@ internal record PresetOptions
             SimulateGlobalIllumination = false,
             UseFancySkyRendering = false,
             UseFancySkyColors = false,
-            UseFancySkyLighting = false,
+            FancySkyLightingMode = SkyLightShadingMode.NoShading,
         };
 
     public static PresetOptions LowPresetOptions =>
@@ -124,7 +125,7 @@ internal record PresetOptions
             SimulateGlobalIllumination = false,
             UseFancySkyRendering = true,
             UseFancySkyColors = true,
-            UseFancySkyLighting = false,
+            FancySkyLightingMode = SkyLightShadingMode.NoShading,
         };
 
     public static PresetOptions MediumPresetOptions => new();
@@ -147,7 +148,7 @@ internal record PresetOptions
             SimulateGlobalIllumination = true,
             UseFancySkyRendering = true,
             UseFancySkyColors = true,
-            UseFancySkyLighting = true,
+            FancySkyLightingMode = SkyLightShadingMode.NormalsAndCloudShading,
         };
 
     public static PresetOptions UltraPresetOptions =>
@@ -168,7 +169,7 @@ internal record PresetOptions
             SimulateGlobalIllumination = true,
             UseFancySkyRendering = true,
             UseFancySkyColors = true,
-            UseFancySkyLighting = true,
+            FancySkyLightingMode = SkyLightShadingMode.ObjectAndNormalsAndCloudShading,
         };
 
     public static Dictionary<PresetOptions, SettingsPreset> PresetLookup

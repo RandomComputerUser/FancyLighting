@@ -353,7 +353,7 @@ PreferencesConfig: {
 
 			Adds a starburst effect radiating from bright objects in addition to bloom
 
-			{$Snippets.RequireRequireRenderModeFullHdrAndHdrBloom}
+			{$Snippets.RequireRenderModeFullHdrAndHdrBloom}
 			'''
 	}
 
@@ -365,7 +365,7 @@ PreferencesConfig: {
 
 			Higher values result in longer diffraction spikes
 
-			{$Snippets.RequireRequireRenderModeFullHdrAndHdrBloom}
+			{$Snippets.RequireRenderModeFullHdrAndHdrBloom}
 			'''
 	}
 
@@ -377,7 +377,7 @@ PreferencesConfig: {
 
 			Higher values result in more pronounced diffraction spikes
 
-			{$Snippets.RequireRequireRenderModeFullHdrAndHdrBloom}
+			{$Snippets.RequireRenderModeFullHdrAndHdrBloom}
 			'''
 	}
 
@@ -721,13 +721,14 @@ LightingConfig: {
 			'''
 	}
 
-	UseFancySkyLighting: {
+	FancySkyLightingMode: {
 		Label: Fancy Sky Light Shading
 		Tooltip:
 			'''
-			Use sunlight and moonlight shading
+			Adds various forms of shading caused by sunlight and moonlight
 
-			Adds shading to clouds and normal maps from {$Snippets.SmoothLighting}
+			Set to No Shading to disable this feature
+			[c/FF80FF:Normals and Object shading require] [c/FF00FF:{$Snippets.NormalMaps}] [c/FF80FF:to be] [c/FF00FF:enabled]
 			'''
 	}
 }
@@ -773,6 +774,30 @@ RenderMode: {
 		Label: Full HDRR
 		Tooltip: ""
 	}
+}
+
+SkyLightShadingMode: {
+	NoShading: {
+		Label: No Shading
+		Tooltip: ""
+	}
+
+	CloudShading: {
+		Label: Clouds
+		Tooltip: ""
+	}
+
+	NormalsAndCloudShading: {
+		Label: Clouds + Normals
+		Tooltip: ""
+	}
+
+	ObjectAndNormalsAndCloudShading: {
+		Label: Clouds + Normals + Objects
+		Tooltip: ""
+	}
+
+	Tooltip: ""
 }
 
 SettingsPreset: {
@@ -870,5 +895,5 @@ Snippets: {
 	RequireFancyAtmosphereOrFullHdr: "[c/FF00FF:{$Snippets.FancyAtmosphere}] [c/FF80FF:or] [c/FF00FF:{$Snippets.FullHdr}] [c/FF80FF:must be] [c/FF00FF:enabled] [c/FF80FF:for this setting to have an effect]"
 	RequireFancySkyLightShading: "[c/FF00FF:{$Snippets.FancySkyLightShading}] [c/FF80FF:must be] [c/FF00FF:enabled] [c/FF80FF:for this setting to have an effect]"
 	NoEffectLinearToneMapping: "[c/FF80FF:This setting has no effect when] [c/FF00FF:{$Snippets.ToneMappingOperator}] [c/FF80FF:is set to] [c/FF00FF:{$ToneMappingPreset.Linear.Label}]"
-	RequireRequireRenderModeFullHdrAndHdrBloom: "[c/FF00FF:{$Snippets.FullHdr}] [c/FF80FF:and] [c/FF00FF:{$Snippets.HdrBloom}] [c/FF80FF:must be] [c/FF00FF:enabled] [c/FF80FF:for this setting to have an effect]"
+	RequireRenderModeFullHdrAndHdrBloom: "[c/FF00FF:{$Snippets.FullHdr}] [c/FF80FF:and] [c/FF00FF:{$Snippets.HdrBloom}] [c/FF80FF:must be] [c/FF00FF:enabled] [c/FF80FF:for this setting to have an effect]"
 }
