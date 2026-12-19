@@ -45,7 +45,7 @@ public static class DefaultOptions
     public const bool UseTileEntitySmoothLighting = false;
 
     // Smooth Lighting Preferences
-    public const int NormalMapsIntensity = 5;
+    public const int NormalMapsIntensity = 4;
     public const bool FineNormalMaps = false;
     public const bool UseGrayscaleLighting = false;
 
