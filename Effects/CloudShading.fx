@@ -12,7 +12,6 @@ float2 CloudScale;
 float2 BlurHalfPixelSize;
 float2 CloudPixelSize;
 
-float Gamma;
 float InverseGamma;
 
 float3 BaseColorSlope;
@@ -28,7 +27,7 @@ float NormalMapStrength;
 
 float Luminance(float3 color)
 {
-    return dot(pow(max(color, 0), Gamma), float3(0.2126, 0.7152, 0.0722));
+    return dot(pow(max(color, 0), 2.2), float3(0.2126, 0.7152, 0.0722));
 }
 
 float2x2 CalculateRotationMatrix(float2 texCoord)
@@ -66,7 +65,7 @@ float NormalsMultiplierCloud(float2 surfaceGradient, float2 texCoord)
     
     float lightMult = 1.0 + clamp(
         NormalMapStrength * dot(lightGradient, surfaceGradient),
-        -0.9,
+        -0.8,
         0.9
     );
     return lerp(

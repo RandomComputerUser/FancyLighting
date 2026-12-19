@@ -15,6 +15,7 @@ View the [Mod.Call() API documentation](ModCallAPI.md) for mod developers.
 
 ### v1.2.14 (2026-12-??)
 - Added object shading to Fancy Sky Light Shading (requires full HDR rendering)
+- Tweaked cloud shading
 - Slightly increased the brightness of the background when using full HDR rendering
 - Made sunlight/moonlight slightly bluer when it is raining heavily and Fancy Sky Light Colors is enabled
 - Updated some default settings for features that are only enabled when other settings are enabled
