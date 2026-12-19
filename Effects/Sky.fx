@@ -106,7 +106,7 @@ float4 SunHiDef_PS(float4 color : COLOR0, float2 texCoord : TEXCOORD0) : COLOR0
     baseColor.rgb = pow(baseColor.rgb, Gamma);
     baseColor.rgb *= (
         1
-        + 80 * pow(
+        + 70 * pow(
             max(baseColor.r, max(baseColor.g, baseColor.b)), 
             14
         )

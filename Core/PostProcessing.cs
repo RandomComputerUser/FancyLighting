@@ -108,7 +108,7 @@ public sealed class PostProcessing
         HiDefBrightnessScale
         * HiDefBackgroundBrightnessMult
         * (InUnderworld() ? UnderworldBackgroundBrightnessMult : 1f)
-        * (0.95f * Lighting.GlobalBrightness);
+        * Lighting.GlobalBrightness;
 
     internal static bool OnSurface() =>
         MainGraphics.ScreenPosition.Y < 16.0 * Main.worldSurface;
