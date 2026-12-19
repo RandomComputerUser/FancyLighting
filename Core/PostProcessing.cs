@@ -338,8 +338,9 @@ public sealed class PostProcessing
                     _objectShading.RenderObjectShading(
                         currTarget,
                         nextTarget,
-                        smoothLightingInstance,
-                        zoom: cameraMode ? 1f : Main.BackgroundViewMatrix.Zoom.X,
+                        lightMapTexture,
+                        lightMapTransform,
+                        zoom: cameraMode ? 1f : Main.GameViewMatrix.Zoom.X,
                         cameraMode: cameraMode
                     );
 

@@ -1,10 +1,12 @@
 sampler TextureSampler : register(s0);
 sampler LightMapSampler : register(s8);
-sampler ShadingSampler : register(s8);
+sampler ShadingSampler : register(s9);
 
 float4x4 LightMapTransform;
 
+float ShadingStrength;
 float2 LightGradient;
+float LightLuminance;
 
 /* Helper functions *********************************************************************/
 
@@ -25,7 +27,7 @@ void Blit_VS(
     screenPos = position;
 }
 
-void GenerateShading_VS(
+void BlitWithLightMap_VS(
     float4 position : POSITION0,
     inout float2 texCoord : TEXCOORD0,
     out float2 lightTexCoord : TEXCOORD1,
@@ -44,40 +46,39 @@ float4 ExtractLuminance_PS(float2 texCoord : TEXCOORD0) : COLOR0
     return float4(luminance, 0, 0, 0);
 }
 
-float4 GenerateShading_PS(
-    float2 texCoord : TEXCOORD0, float2 lightTexCoord : TEXCOORD1
-) : COLOR0
+float4 GenerateShading_PS(float2 texCoord : TEXCOORD0) : COLOR0
 {
     float blurredLuminance = tex2D(TextureSampler, texCoord).r;
-    float4 lightColor = tex2D(LightMapSampler, lightTexCoord);
-    float mainLuminance = pow(max(lightColor.a, 0.0), 2.4);
-    float otherLuminance = pow(Luminance(lightColor.rgb), 2.4);
-    float shadingStrength = 1.0 - smoothstep(
-        1.1 * mainLuminance,
-        1.2 * mainLuminance, 
-        otherLuminance
-    );
-    
     float2 gradient = float2(ddx(blurredLuminance), ddy(blurredLuminance));
-    float shading = 400.0 * /*shadingStrength * */ dot(gradient, LightGradient) + 1.0;
+    float shading = ShadingStrength * dot(gradient, LightGradient) + 1.0;
     return float4(shading, 0, 0, 0);
 }
 
-float4 ApplyShading_PS(float2 texCoord : TEXCOORD0) : COLOR0
+float4 ApplyShading_PS(
+    float2 texCoord : TEXCOORD0, float2 lightTexCoord : TEXCOORD1
+) : COLOR0
 {
-    const float brightThreshold = 0.9; // backgroundBrightnessMult * globalBrightness * hiDefBrightnessScale = 1.5 * 1.2 * 0.5
+    const float brightThreshold = 0.5 * 1.2 * 1.5;
 
     float4 screenColor = tex2D(TextureSampler, texCoord);
+    float3 lightColor = tex2D(LightMapSampler, lightTexCoord).rgb;
+    screenColor.rgb *= max(lightColor, 1.0);
     float shadingMult = tex2D(ShadingSampler, texCoord).r;
-    // return float4(0.5 * shadingMult.xxx, 1);
     float shadingStrength =
         saturate(screenColor.a)
-        * (1.0 - smoothstep(
-            brightThreshold,
-            brightThreshold + 0.1,
-            max(screenColor.r, max(screenColor.g, screenColor.b))
+        * (1.0 - max(
+            smoothstep(
+                brightThreshold,
+                1.1 * brightThreshold,
+                max(screenColor.r, max(screenColor.g, screenColor.b))
+            ),
+            smoothstep(
+                LightLuminance,
+                1.5 * LightLuminance, 
+                pow(Luminance(lightColor.rgb), 2.4)
+            )
         ));
-    screenColor.rgb *= pow(max(lerp(1.0, shadingMult, shadingStrength), 0.0), 1.0 / 2.4);
+    screenColor.rgb *= pow(max(lerp(1.0, shadingMult, shadingStrength), 0.25), 1.0 / 2.4);
     return screenColor;
 }
 
@@ -96,7 +97,7 @@ technique GenerateShading
 {
     pass Pass1
     {
-        VertexShader = compile vs_3_0 GenerateShading_VS();
+        VertexShader = compile vs_3_0 Blit_VS();
         PixelShader = compile ps_3_0 GenerateShading_PS();
     }
 }
@@ -105,7 +106,7 @@ technique ApplyShading
 {
     pass Pass1
     {
-        VertexShader = compile vs_3_0 Blit_VS();
+        VertexShader = compile vs_3_0 BlitWithLightMap_VS();
         PixelShader = compile ps_3_0 ApplyShading_PS();
     }
 }

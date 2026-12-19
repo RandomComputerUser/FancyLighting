@@ -42,43 +42,29 @@ internal sealed class ObjectShading
     public void RenderObjectShading(
         RenderTarget2D src,
         RenderTarget2D dst,
-        SmoothLighting smoothLightingInstance,
+        Texture2D lightMapTexture,
+        Matrix lightMapTransform,
         float zoom = 1f,
         bool cameraMode = false
     )
     {
-        var width = Math.Max((int)(zoom * src.Width), 1);
-        var height = Math.Max((int)(zoom * src.Height), 1);
+        zoom = Math.Max(zoom, 1f);
+        var width = Math.Max((int)(src.Width / zoom), 1);
+        var height = Math.Max((int)(src.Height / zoom), 1);
 
         TextureUtils.MakeSize(ref _luminanceTarget, width, height, SurfaceFormat.Single);
         TextureUtils.MakeSize(ref _shadingTarget, width, height, SurfaceFormat.Single);
-
-        var gameViewMatrix = cameraMode
-            ? new SpriteViewMatrix(Main.graphics.GraphicsDevice)
-            : Main.GameViewMatrix;
-        var screenPosition = cameraMode
-            ? new(16 * MainGraphics.CameraModeArea.X, 16 * MainGraphics.CameraModeArea.Y)
-            : Main.screenPosition;
-        TexturePosition
-            .GetScreenPosition(src, gameViewMatrix, screenPosition)
-            .TextureToWorldTransform(out var tileToWorldTransform);
-        var (lightMapTexture, lightMapPosition) =
-            smoothLightingInstance.GetLightMapTextureAndPosition();
-        lightMapPosition.WorldToTextureTransform(out var lightMapTransform);
-        MatrixUtils.Multiply2x2Homogeneous(
-            ref tileToWorldTransform,
-            ref lightMapTransform,
-            out lightMapTransform
-        );
 
         Blitter.Blit(src, _luminanceTarget, _extractLuminanceEffect);
 
         _blurRenderer.Blur(
             _luminanceTarget,
             _luminanceTarget,
-            5,
+            4,
             format: SurfaceFormat.Single,
-            redOnly: true
+            redOnly: true,
+            additiveBlend: true,
+            additiveBlendMinLevel: 3
         );
 
         var screenFlipping = cameraMode
@@ -88,23 +74,22 @@ internal sealed class ObjectShading
                 Math.Sign(Main.GameViewMatrix.TransformationMatrix.M22)
             );
         var hour = GameTimeUtils.CalculateCurrentHour();
-        var (skyLightAngle, skyLightMult, _) =
+        var (skyLightAngle, _, skyLightMult) =
             FancySkyLighting.CalculateSkyLightAngleAndMultiplier(hour);
-        var lightGradientMult = (float)skyLightMult * screenFlipping;
-        _generateShadingEffect.SetParameter(
-            "LightGradient",
-            -lightGradientMult * VectorUtils.CosSin(skyLightAngle)
-        );
 
-        MainGraphics.ResetSavedTextures();
-        MainGraphics.SetTexture(8, lightMapTexture, SamplerState.LinearClamp);
-        Blitter.Blit(
-            _luminanceTarget,
-            _shadingTarget,
-            _generateShadingEffect.SetParameter("LightMapTransform", lightMapTransform)
-        );
-        MainGraphics.RestoreSavedTextures();
+        _generateShadingEffect
+            .SetParameter(
+                "ShadingStrength",
+                15f
+                    * (float)skyLightMult
+                    * PreferencesConfig.Instance.ObjectShadingMultiplier()
+            )
+            .SetParameter(
+                "LightGradient",
+                -screenFlipping * VectorUtils.CosSin(skyLightAngle)
+            );
 
+        Blitter.Blit(_luminanceTarget, _shadingTarget, _generateShadingEffect);
         _blurRenderer.Blur(
             _shadingTarget,
             _shadingTarget,
@@ -113,8 +98,16 @@ internal sealed class ObjectShading
             redOnly: true
         );
 
+        _applyShadingEffect
+            .SetParameter("LightMapTransform", lightMapTransform)
+            .SetParameter(
+                "LightLuminance",
+                ColorUtils.Luma(ColorUtils.GammaToLinear(Main.tileColor.ToVector3()))
+            );
+
         MainGraphics.ResetSavedTextures();
-        MainGraphics.SetTexture(8, _shadingTarget, SamplerState.LinearClamp);
+        MainGraphics.SetTexture(8, lightMapTexture, SamplerState.LinearClamp);
+        MainGraphics.SetTexture(9, _shadingTarget, SamplerState.LinearClamp);
         Blitter.Blit(src, dst, _applyShadingEffect);
         MainGraphics.RestoreSavedTextures();
     }

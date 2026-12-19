@@ -138,7 +138,7 @@ internal sealed class BlurRenderer
         SamplerState samplerState = null,
         bool redOnly = false,
         bool additiveBlend = false,
-        int additiveBlendMinLevel = 0,
+        int additiveBlendMinLevel = 1,
         float compositeStrength = 0f,
         int starburstCount = 0,
         float starburstStrength = 0f,

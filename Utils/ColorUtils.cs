@@ -96,6 +96,10 @@ internal static class ColorUtils
     public static void GammaToLinear(ref float x) => x = GammaToLinear(x);
 
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
+    public static Vector3 GammaToLinear(Vector3 color) =>
+        new(GammaToLinear(color.X), GammaToLinear(color.Y), GammaToLinear(color.Z));
+
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public static void GammaToLinear(ref Vector3 color)
     {
         GammaToLinear(ref color.X);
@@ -109,6 +113,10 @@ internal static class ColorUtils
 
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public static void LinearToGamma(ref float x) => x = LinearToGamma(x);
+
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
+    public static Vector3 LinearToGamma(Vector3 color) =>
+        new(LinearToGamma(color.X), LinearToGamma(color.Y), LinearToGamma(color.Z));
 
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public static void LinearToGamma(ref Vector3 color)
