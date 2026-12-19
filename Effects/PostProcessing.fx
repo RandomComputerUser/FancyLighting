@@ -397,14 +397,14 @@ float4 GammaToGammaDither_PS(
 ) : COLOR0
 {
     float4 color = tex2D(ScreenSampler, coords);
-    color.rgb = GammaToGammaDitherColor(color.rgb, position);
+    color.rgb = GammaToGammaDitherColor(max(color.rgb, 0), position);
     return color;
 }
 
 float4 GammaToGammaNoDither_PS(float2 coords : TEXCOORD0) : COLOR0
 {
     float4 color = tex2D(ScreenSampler, coords);
-    color.rgb = GammaToGammaColor(color.rgb);
+    color.rgb = GammaToGammaColor(max(color.rgb, 0));
     return color;
 }
 
@@ -413,14 +413,14 @@ float4 GammaToSrgbDither_PS(
 ) : COLOR0
 {
     float4 color = tex2D(ScreenSampler, coords);
-    color.rgb = GammaToSrgbDitherColor(color.rgb, position);
+    color.rgb = GammaToSrgbDitherColor(max(color.rgb, 0), position);
     return color;
 }
 
 float4 GammaToSrgbNoDither_PS(float2 coords : TEXCOORD0) : COLOR0
 {
     float4 color = tex2D(ScreenSampler, coords);
-    color.rgb = GammaToSrgbColor(color.rgb);
+    color.rgb = GammaToSrgbColor(max(color.rgb, 0));
     return color;
 }
 
