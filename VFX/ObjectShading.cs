@@ -39,7 +39,7 @@ internal sealed class ObjectShading
         _blurRenderer?.Dispose();
     }
 
-    public void RenderObjectShading(
+    public bool RenderObjectShading(
         RenderTarget2D src,
         RenderTarget2D dst,
         Texture2D lightMapTexture,
@@ -48,6 +48,11 @@ internal sealed class ObjectShading
         bool cameraMode = false
     )
     {
+        if (!PostProcessing.OnSurface())
+        {
+            return false;
+        }
+
         zoom = Math.Max(zoom, 1f);
         var width = Math.Max((int)(src.Width / zoom), 1);
         var height = Math.Max((int)(src.Height / zoom), 1);
@@ -76,6 +81,11 @@ internal sealed class ObjectShading
         var hour = GameTimeUtils.CalculateCurrentHour();
         var (skyLightAngle, _, skyLightMult) =
             FancySkyLighting.CalculateSkyLightAngleAndMultiplier(hour);
+
+        if (skyLightMult <= 0f)
+        {
+            return false;
+        }
 
         _generateShadingEffect
             .SetParameter(
@@ -110,5 +120,7 @@ internal sealed class ObjectShading
         MainGraphics.SetTexture(9, _shadingTarget, SamplerState.LinearClamp);
         Blitter.Blit(src, dst, _applyShadingEffect);
         MainGraphics.RestoreSavedTextures();
+
+        return true;
     }
 }

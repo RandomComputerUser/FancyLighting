@@ -15,6 +15,17 @@ internal static class MainGraphics
     public static CaptureSettings CameraModeSettings { get; private set; }
     private static object _captureCamera;
 
+    public static Vector2 ScreenPosition =>
+        InCameraMode
+            ? 16f * new Vector2(CameraModeArea.X, CameraModeArea.Y)
+            : Main.screenPosition;
+
+    public static int ScreenWidth =>
+        InCameraMode ? 16 * CameraModeArea.Width : Main.screenWidth;
+
+    public static int ScreenHeight =>
+        InCameraMode ? 16 * CameraModeArea.Height : Main.screenHeight;
+
     private static FieldInfo _field_activeSettings;
     private static FieldInfo _field_filterFrameBuffer1;
     private static FieldInfo _field_filterFrameBuffer2;

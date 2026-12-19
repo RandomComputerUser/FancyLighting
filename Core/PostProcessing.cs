@@ -107,16 +107,16 @@ public sealed class PostProcessing
     internal static float CalculateHiDefBackgroundBrightness() =>
         HiDefBrightnessScale
         * HiDefBackgroundBrightnessMult
-        * (
-            InUnderworld() && !MainGraphics.InCameraMode
-                ? UnderworldBackgroundBrightnessMult
-                : 1f
-        )
+        * (InUnderworld() ? UnderworldBackgroundBrightnessMult : 1f)
         * (0.95f * Lighting.GlobalBrightness);
 
+    internal static bool OnSurface() =>
+        MainGraphics.ScreenPosition.Y < 16.0 * Main.worldSurface;
+
     // This code is adapted from vanilla (Main.DrawUnderworldBackground())
-    private static bool InUnderworld() =>
-        Main.screenPosition.Y + Main.screenHeight >= (Main.maxTilesY - 220) * 16f;
+    internal static bool InUnderworld() =>
+        MainGraphics.ScreenPosition.Y + MainGraphics.ScreenHeight
+        >= (Main.maxTilesY - 220) * 16f;
 
     internal SpriteBatchEffect GetBrightenEffect(float brightness) =>
         _brightenEffect.SetParameter("BrightnessMult", brightness);
@@ -265,14 +265,12 @@ public sealed class PostProcessing
                 var gameViewMatrix = cameraMode
                     ? new SpriteViewMatrix(Main.graphics.GraphicsDevice)
                     : Main.GameViewMatrix;
-                var screenPosition = cameraMode
-                    ? new(
-                        16 * MainGraphics.CameraModeArea.X,
-                        16 * MainGraphics.CameraModeArea.Y
-                    )
-                    : Main.screenPosition;
                 TexturePosition
-                    .GetScreenPosition(currTarget, gameViewMatrix, screenPosition)
+                    .GetScreenPosition(
+                        currTarget,
+                        gameViewMatrix,
+                        MainGraphics.ScreenPosition
+                    )
                     .TextureToWorldTransform(out var tileToWorldTransform);
                 (lightMapTexture, var lightMapPosition) =
                     smoothLightingInstance.GetLightMapTextureAndPosition();
@@ -335,7 +333,7 @@ public sealed class PostProcessing
                 )
                 {
                     _objectShading ??= new();
-                    _objectShading.RenderObjectShading(
+                    var didShading = _objectShading.RenderObjectShading(
                         currTarget,
                         nextTarget,
                         lightMapTexture,
@@ -344,7 +342,10 @@ public sealed class PostProcessing
                         cameraMode: cameraMode
                     );
 
-                    (currTarget, nextTarget) = (nextTarget, currTarget);
+                    if (didShading)
+                    {
+                        (currTarget, nextTarget) = (nextTarget, currTarget);
+                    }
                 }
 
                 // The brightness of the background isn't normally affected by
