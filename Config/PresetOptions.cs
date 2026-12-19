@@ -148,7 +148,7 @@ internal record PresetOptions
             SimulateGlobalIllumination = true,
             UseFancySkyRendering = true,
             UseFancySkyColors = true,
-            FancySkyLightingMode = SkyLightShadingMode.NormalsAndCloudShading,
+            FancySkyLightingMode = SkyLightShadingMode.ObjectAndNormalsAndCloudShading,
         };
 
     public static PresetOptions UltraPresetOptions =>

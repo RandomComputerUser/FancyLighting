@@ -16,9 +16,11 @@ View the [Mod.Call() API documentation](ModCallAPI.md) for mod developers.
 ### v1.2.14 (2026-12-??)
 - Added object shading to Fancy Sky Light Shading (requires full HDR rendering)
 - Made sunlight/moonlight slightly bluer when it is raining heavily and Fancy Sky Light Colors is enabled
+- Updated some default settings for features that are only enabled when other settings are enabled
 - Fixed a bug with tile entity smooth lighting that caused relics to appear too bright
 - Tweaked tile smooth lighting glow rendering to be slightly more accurate
 - Made a small optimization to full HDR rendering
 - Fixed a bug that caused rain to affect the strength of Fancy Sky Light Shading even while in space
 - Fixed a bug with starburst that occurred in the Abyss from Calamity Mod
 - Fixed a bug with the GetConfigState mod calls that caused the state of the Fancy Atmosphere setting to be incorrectly reported
+- The underworld background is now brightened in camera mode as well when using full HDR rendering
