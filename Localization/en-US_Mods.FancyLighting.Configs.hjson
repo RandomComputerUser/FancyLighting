@@ -366,7 +366,8 @@ PreferencesConfig: {
 
 			Adds a starburst effect radiating from bright objects in addition to bloom
 
-			{$Snippets.RequireRenderModeFullHdrAndHdrBloom}
+			{$Snippets.RequireRenderModeFullHdr}
+			{$Snippets.RequireHdrBloom}
 			'''
 	}
 
@@ -378,7 +379,8 @@ PreferencesConfig: {
 
 			Higher values result in longer diffraction spikes
 
-			{$Snippets.RequireRenderModeFullHdrAndHdrBloom}
+			{$Snippets.RequireRenderModeFullHdr}
+			{$Snippets.RequireHdrBloom}
 			'''
 	}
 
@@ -390,7 +392,8 @@ PreferencesConfig: {
 
 			Higher values result in more pronounced diffraction spikes
 
-			{$Snippets.RequireRenderModeFullHdrAndHdrBloom}
+			{$Snippets.RequireRenderModeFullHdr}
+			{$Snippets.RequireHdrBloom}
 			'''
 	}
 
@@ -611,8 +614,6 @@ LightingConfig: {
 			Whether normal maps are rendered on non-solid tiles
 
 			Primarily affects furniture
-
-			{$Snippets.RequireNormalMaps}
 			'''
 	}
 
@@ -623,8 +624,6 @@ LightingConfig: {
 			Whether normal maps are rendered on tile entities
 
 			Primarily affects tiles that are affected by wind
-
-			{$Snippets.RequireNormalMaps}
 			'''
 	}
 
@@ -914,7 +913,7 @@ Snippets: {
 	RequireFancyAtmosphereOrFullHdr: "[c/FF00FF:{$Snippets.FancyAtmosphere}] [c/FF80FF:or] [c/FF00FF:{$Snippets.FullHdr}] [c/FF80FF:must be] [c/FF00FF:enabled] [c/FF80FF:for this setting to have an effect]"
 	RequireSkyLightCloudShading: "[c/FF00FF:{$Snippets.SkyLightCloudShading}] [c/FF80FF:must be] [c/FF00FF:enabled] [c/FF80FF:for this setting to have an effect]"
 	RequireSkyLightObjectShading: "[c/FF00FF:{$Snippets.SkyLightObjectShading}] [c/FF80FF:must be] [c/FF00FF:enabled] [c/FF80FF:for this setting to have an effect]"
-	RequireRenderModeFullHdrAndHdrBloom: "[c/FF00FF:{$Snippets.FullHdr}] [c/FF80FF:and] [c/FF00FF:{$Snippets.HdrBloom}] [c/FF80FF:must be] [c/FF00FF:enabled] [c/FF80FF:for this setting to have an effect]"
+	RequireHdrBloom: "[c/FF00FF:{$Snippets.HdrBloom}] [c/FF80FF:must be] [c/FF00FF:enabled] [c/FF80FF:for this setting to have an effect]"
 	NoEffectLinearToneMapping: "[c/FF80FF:This setting has no effect when] [c/FF00FF:{$Snippets.ToneMappingOperator}] [c/FF80FF:is set to] [c/FF00FF:{$ToneMappingPreset.Linear.Label}]"
 	DisablesSkyLightObjectShading: "[c/FF80FF:This setting disables] [c/FF00FF:{$Snippets.SkyLightObjectShading}]"
 }
