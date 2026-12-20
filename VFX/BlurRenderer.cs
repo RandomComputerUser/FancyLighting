@@ -13,6 +13,7 @@ internal sealed class BlurRenderer
     private RenderTarget2D[] _blurTargets;
     private int _baseWidth;
     private int _baseHeight;
+    private int _additiveBlendMinLevel = -1;
 
     private RenderTarget2D _starburstTarget0;
     private RenderTarget2D _starburstTarget1;
@@ -74,7 +75,8 @@ internal sealed class BlurRenderer
         int height,
         int targetCount,
         SurfaceFormat format,
-        RenderTargetUsage usage
+        bool additiveBlend,
+        int additiveBlendMinLevel
     )
     {
         if (
@@ -83,7 +85,13 @@ internal sealed class BlurRenderer
             && _baseWidth == width
             && _baseHeight == height
             && _blurTargets[0]?.Format == format
-            && _blurTargets[0]?.RenderTargetUsage == usage
+            && (
+                !additiveBlend
+                || (
+                    _additiveBlendMinLevel >= 0
+                    && _additiveBlendMinLevel <= additiveBlendMinLevel
+                )
+            )
         )
         {
             return;
@@ -98,6 +106,10 @@ internal sealed class BlurRenderer
             scale *= 0.5f;
             var currWidth = Math.Max((int)(width * scale), 1);
             var currHeight = Math.Max((int)(height * scale), 1);
+            var usage =
+                additiveBlend && i + 1 >= additiveBlendMinLevel && i + 1 < targetCount
+                    ? RenderTargetUsage.PreserveContents
+                    : RenderTargetUsage.DiscardContents;
 
             _blurTargets[i] = new(
                 Main.graphics.GraphicsDevice,
@@ -149,15 +161,15 @@ internal sealed class BlurRenderer
         zoom = Math.Max(zoom, 1f);
         format ??= (redOnly ? SurfaceFormat.HalfSingle : TextureUtils.ScreenFormat);
         samplerState ??= SamplerState.LinearClamp;
+        additiveBlendMinLevel = Math.Max(additiveBlendMinLevel, 0);
 
         EnsureBlurTargets(
             (int)(src.Width / zoom),
             (int)(src.Height / zoom),
             passCount,
             format.Value,
-            additiveBlend
-                ? RenderTargetUsage.PreserveContents
-                : RenderTargetUsage.DiscardContents
+            additiveBlend,
+            additiveBlendMinLevel
         );
 
         var upsampleBlend = additiveBlend
