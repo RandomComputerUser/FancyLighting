@@ -19,7 +19,9 @@ public sealed class LightingConfig : ModConfig
         || UseFancyLightingEngine
         || UseFancySkyRendering
         || UseFancySkyColors
-        || UseFancySkyLighting;
+        || UseSkyLightCloudShading
+        || UseSkyLightNormalsShading
+        || UseSkyLightObjectShading;
 
     // Smooth Lighting
 
@@ -62,10 +64,14 @@ public sealed class LightingConfig : ModConfig
 
     public bool FancySkyColorsEnabled() => UseFancySkyColors && Lighting.UsingNewLighting;
 
-    public bool FancySkyLightingEnabled() =>
-        UseFancySkyLighting && Lighting.UsingNewLighting;
+    public bool FancySkyLightCloudShadingEnabled() =>
+        UseSkyLightCloudShading && Lighting.UsingNewLighting;
 
-    public bool UseSkyLightLuma() => FancySkyLightingEnabled() && SmoothLightingEnabled();
+    public bool FancySkyLightNormalsShadingEnabled() =>
+        UseSkyLightNormalsShading && SmoothLightingEnabled() && SimulateNormalMaps;
+
+    public bool FancySkyLightObjectShadingEnabled() =>
+        UseSkyLightObjectShading && SmoothLightingEnabled() && DrawOverbright();
 
     public override void OnChanged()
     {
@@ -94,7 +100,9 @@ public sealed class LightingConfig : ModConfig
 
         _useFancySkyRendering = options.UseFancySkyRendering;
         _useFancySkyColors = options.UseFancySkyColors;
-        _useFancySkyLighting = options.UseFancySkyLighting;
+        _useSkyLightCloudShading = options.UseSkyLightCloudShading;
+        _useSkyLightNormalsShading = options.UseSkyLightNormalsShading;
+        _useSkyLightObjectShading = options.UseSkyLightObjectShading;
     }
 
     public void UpdatePreset()
@@ -379,16 +387,42 @@ public sealed class LightingConfig : ModConfig
 
     private bool _useFancySkyColors;
 
-    [DefaultValue(DefaultOptions.UseFancySkyLighting)]
-    public bool UseFancySkyLighting
+    [DefaultValue(DefaultOptions.UseSkyLightCloudShading)]
+    public bool UseSkyLightCloudShading
     {
-        get => _useFancySkyLighting;
+        get => _useSkyLightCloudShading;
         set
         {
-            _useFancySkyLighting = value;
+            _useSkyLightCloudShading = value;
             UpdatePreset();
         }
     }
 
-    private bool _useFancySkyLighting;
+    private bool _useSkyLightCloudShading;
+
+    [DefaultValue(DefaultOptions.UseSkyLightNormalsShading)]
+    public bool UseSkyLightNormalsShading
+    {
+        get => _useSkyLightNormalsShading;
+        set
+        {
+            _useSkyLightNormalsShading = value;
+            UpdatePreset();
+        }
+    }
+
+    private bool _useSkyLightNormalsShading;
+
+    [DefaultValue(DefaultOptions.UseSkyLightObjectShading)]
+    public bool UseSkyLightObjectShading
+    {
+        get => _useSkyLightObjectShading;
+        set
+        {
+            _useSkyLightObjectShading = value;
+            UpdatePreset();
+        }
+    }
+
+    private bool _useSkyLightObjectShading;
 }

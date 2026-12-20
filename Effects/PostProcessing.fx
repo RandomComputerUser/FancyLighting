@@ -26,14 +26,6 @@ float3x3 InverseColorSpaceTransform;
 
 /* Helper functions *********************************************************************/
 
-float3 LinearToSrgb(float3 color)
-{
-    float3 lowPart = 12.92 * color;
-    float3 highPart = 1.055 * pow(color, 1 / 2.4) - 0.055;
-    float3 selector = step(color, 0.0031308);
-    return lerp(highPart, lowPart, selector);
-}
-
 // Dithering in sRGB isn't technically correct but the difference is too small to matter (around 10^-5)
 // Also dark colors in sRGB are mapped linearly so there is no difference for dark colors
 float3 DitherNoise(float2 position)
@@ -110,6 +102,62 @@ float3 ColorGrade(float3 x)
 	float targetSaturation = SaturationCurve(saturation);
 	float mult = targetSaturation / saturation;
 	return max(lerp(luminance.xxx, x, mult), 0.0);
+}
+
+float3 ToneMapNaturalColor(float3 x)
+{
+    const float c1 = 3.25;
+    const float c2 = 9.0;
+    x = mul(x, ColorSpaceTransform);
+    x = saturate(c1 * (x / (x + c2)));
+    return saturate(mul(x, InverseColorSpaceTransform));
+}
+
+float3 ToneMapFilmicColor(float3 x)
+{
+    const float c1 = 2.75;
+    const float c2 = 0.363636363636;
+    const float c3 = 256.0;
+    const float c4 = 2.0;
+    const float c5 = 7.0;
+    x = mul(x, ColorSpaceTransform);
+    x = saturate(
+        c1 * (1 - c2 / (c3 * pow(x, c4) + 1)) * (x / (x + c5))
+    );
+    return saturate(mul(x, InverseColorSpaceTransform));
+}
+
+float3 GammaToGammaColor(float3 color)
+{
+    return pow(color, GammaRatio);
+}
+
+float3 GammaToGammaDitherColor(float3 color, float2 position)
+{
+    return Dither(pow(color, GammaRatio), position);
+}
+
+float3 LinearToSrgbColor(float3 color)
+{
+    float3 lowPart = 12.92 * color;
+    float3 highPart = 1.055 * pow(color, 1 / 2.4) - 0.055;
+    float3 selector = step(color, 0.0031308);
+    return lerp(highPart, lowPart, selector);
+}
+
+float3 LinearToSrgbDitherColor(float3 color, float2 position)
+{
+    return LinearToSrgbColor(color) + DitherNoise(position);
+}
+
+float3 GammaToSrgbColor(float3 color)
+{
+    return LinearToSrgbColor(pow(color, GammaRatio));
+}
+
+float3 GammaToSrgbDitherColor(float3 color, float2 position)
+{
+    return LinearToSrgbColor(pow(color, GammaRatio)) + DitherNoise(position);
 }
 
 /* Vertex shaders ***********************************************************************/
@@ -272,19 +320,91 @@ float4 OverbrightGammaToLinearColorGraded_PS(
     return color;
 }
 
+float4 ToneMapNaturalToGammaDither_PS(
+    float2 coords : TEXCOORD0, float2 position : SV_Position
+) : COLOR0
+{
+    float4 color = tex2D(ScreenSampler, coords);
+    color.rgb = ToneMapNaturalColor(color.rgb);
+    color.rgb = GammaToGammaDitherColor(color.rgb, position);
+    return color;
+}
+
+float4 ToneMapNaturalToGammaNoDither_PS(float2 coords : TEXCOORD0) : COLOR0
+{
+    float4 color = tex2D(ScreenSampler, coords);
+    color.rgb = ToneMapNaturalColor(color.rgb);
+    color.rgb = GammaToGammaColor(color.rgb);
+    return color;
+}
+
+float4 ToneMapNaturalToSrgbDither_PS(
+    float2 coords : TEXCOORD0, float2 position : SV_Position
+) : COLOR0
+{
+    float4 color = tex2D(ScreenSampler, coords);
+    color.rgb = ToneMapNaturalColor(color.rgb);
+    color.rgb = LinearToSrgbDitherColor(color.rgb, position);
+    return color;
+}
+
+float4 ToneMapNaturalToSrgbNoDither_PS(float2 coords : TEXCOORD0) : COLOR0
+{
+    float4 color = tex2D(ScreenSampler, coords);
+    color.rgb = ToneMapNaturalColor(color.rgb);
+    color.rgb = LinearToSrgbColor(color.rgb);
+    return color;
+}
+
+float4 ToneMapFilmicToGammaDither_PS(
+    float2 coords : TEXCOORD0, float2 position : SV_Position
+) : COLOR0
+{
+    float4 color = tex2D(ScreenSampler, coords);
+    color.rgb = ToneMapFilmicColor(color.rgb);
+    color.rgb = GammaToGammaDitherColor(color.rgb, position);
+    return color;
+}
+
+float4 ToneMapFilmicToGammaNoDither_PS(float2 coords : TEXCOORD0) : COLOR0
+{
+    float4 color = tex2D(ScreenSampler, coords);
+    color.rgb = ToneMapFilmicColor(color.rgb);
+    color.rgb = GammaToGammaColor(color.rgb);
+    return color;
+}
+
+float4 ToneMapFilmicToSrgbDither_PS(
+    float2 coords : TEXCOORD0, float2 position : SV_Position
+) : COLOR0
+{
+    float4 color = tex2D(ScreenSampler, coords);
+    color.rgb = ToneMapFilmicColor(color.rgb);
+    color.rgb = LinearToSrgbDitherColor(color.rgb, position);
+    return color;
+}
+
+float4 ToneMapFilmicToSrgbNoDither_PS(float2 coords : TEXCOORD0) : COLOR0
+{
+    float4 color = tex2D(ScreenSampler, coords);
+    color.rgb = ToneMapFilmicColor(color.rgb);
+    color.rgb = LinearToSrgbColor(color.rgb);
+    return color;
+}
+
 float4 GammaToGammaDither_PS(
     float2 coords : TEXCOORD0, float2 position : SV_Position
 ) : COLOR0
 {
     float4 color = tex2D(ScreenSampler, coords);
-    color.rgb = Dither(pow(color.rgb, GammaRatio), position);
+    color.rgb = GammaToGammaDitherColor(max(color.rgb, 0), position);
     return color;
 }
 
 float4 GammaToGammaNoDither_PS(float2 coords : TEXCOORD0) : COLOR0
 {
     float4 color = tex2D(ScreenSampler, coords);
-    color.rgb = pow(color.rgb, GammaRatio);
+    color.rgb = GammaToGammaColor(max(color.rgb, 0));
     return color;
 }
 
@@ -293,14 +413,14 @@ float4 GammaToSrgbDither_PS(
 ) : COLOR0
 {
     float4 color = tex2D(ScreenSampler, coords);
-    color.rgb = LinearToSrgb(pow(color.rgb, GammaRatio)) + DitherNoise(position);
+    color.rgb = GammaToSrgbDitherColor(max(color.rgb, 0), position);
     return color;
 }
 
 float4 GammaToSrgbNoDither_PS(float2 coords : TEXCOORD0) : COLOR0
 {
     float4 color = tex2D(ScreenSampler, coords);
-    color.rgb = LinearToSrgb(pow(color.rgb, GammaRatio));
+    color.rgb = GammaToSrgbColor(max(color.rgb, 0));
     return color;
 }
 
@@ -309,43 +429,6 @@ float4 BloomComposite_PS(float2 coords : TEXCOORD0) : COLOR0
     float4 color = tex2D(ScreenSampler, coords);
     float3 bloomColor = tex2D(BloomBlurSampler, coords).rgb;
     color.rgb += BloomStrength * bloomColor;
-    return color;
-}
-
-float3 ToneMapColorNatural(float3 x)
-{
-    const float c1 = 3.25;
-    const float c2 = 9.0;
-    x = mul(x, ColorSpaceTransform);
-    x = saturate(c1 * (x / (x + c2)));
-    return saturate(mul(x, InverseColorSpaceTransform));
-}
-
-float4 ToneMapNatural_PS(float2 coords : TEXCOORD0) : COLOR0
-{
-    float4 color = tex2D(ScreenSampler, coords);
-    color.rgb = ToneMapColorNatural(color.rgb);
-    return color;
-}
-
-float3 ToneMapColorFilmic(float3 x)
-{
-    const float c1 = 2.75;
-    const float c2 = 0.363636363636;
-    const float c3 = 256.0;
-    const float c4 = 2.0;
-    const float c5 = 7.0;
-    x = mul(x, ColorSpaceTransform);
-    x = saturate(
-        c1 * (1 - c2 / (c3 * pow(x, c4) + 1)) * (x / (x + c5))
-    );
-    return saturate(mul(x, InverseColorSpaceTransform));
-}
-
-float4 ToneMapFilmic_PS(float2 coords : TEXCOORD0) : COLOR0
-{
-    float4 color = tex2D(ScreenSampler, coords);
-    color.rgb = ToneMapColorFilmic(color.rgb);
     return color;
 }
 
@@ -441,6 +524,78 @@ technique OverbrightGammaToLinearColorGraded
     }
 }
 
+technique ToneMapNaturalToGammaDither
+{
+    pass Pass1
+    {
+        VertexShader = compile vs_3_0 Blit_VS();
+        PixelShader = compile ps_3_0 ToneMapNaturalToGammaDither_PS();
+    }
+}
+
+technique ToneMapNaturalToGammaNoDither
+{
+    pass Pass1
+    {
+        VertexShader = compile vs_3_0 Blit_VS();
+        PixelShader = compile ps_3_0 ToneMapNaturalToGammaNoDither_PS();
+    }
+}
+
+technique ToneMapNaturalToSrgbDither
+{    
+    pass Pass1
+    {
+        VertexShader = compile vs_3_0 Blit_VS();
+        PixelShader = compile ps_3_0 ToneMapNaturalToSrgbDither_PS();
+    }
+}
+
+technique ToneMapNaturalToSrgbNoDither
+{    
+    pass Pass1
+    {
+        VertexShader = compile vs_3_0 Blit_VS();
+        PixelShader = compile ps_3_0 ToneMapNaturalToSrgbNoDither_PS();
+    }
+}
+
+technique ToneMapFilmicToGammaDither
+{
+    pass Pass1
+    {
+        VertexShader = compile vs_3_0 Blit_VS();
+        PixelShader = compile ps_3_0 ToneMapFilmicToGammaDither_PS();
+    }
+}
+
+technique ToneMapFilmicToGammaNoDither
+{
+    pass Pass1
+    {
+        VertexShader = compile vs_3_0 Blit_VS();
+        PixelShader = compile ps_3_0 ToneMapFilmicToGammaNoDither_PS();
+    }
+}
+
+technique ToneMapFilmicToSrgbDither
+{    
+    pass Pass1
+    {
+        VertexShader = compile vs_3_0 Blit_VS();
+        PixelShader = compile ps_3_0 ToneMapFilmicToSrgbDither_PS();
+    }
+}
+
+technique ToneMapFilmicToSrgbNoDither
+{    
+    pass Pass1
+    {
+        VertexShader = compile vs_3_0 Blit_VS();
+        PixelShader = compile ps_3_0 ToneMapFilmicToSrgbNoDither_PS();
+    }
+}
+
 technique GammaToGammaDither
 {
     pass Pass1
@@ -483,23 +638,5 @@ technique BloomComposite
     {
         VertexShader = compile vs_3_0 Blit_VS();
         PixelShader = compile ps_3_0 BloomComposite_PS();
-    }
-}
-
-technique ToneMapNatural
-{    
-    pass Pass1
-    {
-        VertexShader = compile vs_3_0 Blit_VS();
-        PixelShader = compile ps_3_0 ToneMapNatural_PS();
-    }
-}
-
-technique ToneMapFilmic
-{    
-    pass Pass1
-    {
-        VertexShader = compile vs_3_0 Blit_VS();
-        PixelShader = compile ps_3_0 ToneMapFilmic_PS();
     }
 }

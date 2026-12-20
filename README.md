@@ -13,10 +13,19 @@ View the [Mod.Call() API documentation](ModCallAPI.md) for mod developers.
 
 ## Latest Version
 
-### v1.2.13 (2026-12-??)
-- Doubled the strength of the starburst effect
-- Adjusted the default settings for starburst
-- Enabled starburst by default (the effect still requires full HDR rendering)
-- Made a minor optimization to starburst
-- Fixed a bug causing diffraction spikes to not render with a low starburst radius
-- Improved Fancy Atmosphere
+### v1.2.14 (2026-12-??)
+- Added Sky Light Object Shading (requires HDR rendering)
+- Sky Light Cloud Shading and Sky Light Normals Shading can now be enabled separately
+- Decreased the default normal maps strength from 5 to 4
+- Tweaked cloud shading
+- Increased the default cloud shading strength from 5 to 6
+- Fixed the Fancy Atmosphere gradient appearing at an incorrect height when using an ultrawide resolution
+- Slightly decreased the brightness of the sun when using Fancy Atmosphere and full HDR rendering
+- Made sunlight/moonlight slightly bluer when it is raining heavily and Fancy Sky Light Colors is enabled
+- Fixed a bug with tile entity smooth lighting that caused relics to appear too bright
+- Tweaked tile smooth lighting glow rendering to be slightly more accurate
+- Made a small optimization to full HDR rendering
+- Fixed a bug that caused rain to affect the strength of Fancy Sky Light Shading even while in space
+- Fixed a bug with starburst that occurred in the Abyss from Calamity Mod
+- Fixed a bug with the GetConfigState mod calls that caused the state of the Fancy Atmosphere setting to be incorrectly reported
+- The underworld background is now brightened in camera mode as well when using full HDR rendering

@@ -123,7 +123,7 @@ public static class FancySkyClouds
     private static void _Main_DrawSurfaceBG(On_Main.orig_DrawSurfaceBG orig, Main self)
     {
         if (
-            !LightingConfig.Instance.FancySkyLightingEnabled()
+            !LightingConfig.Instance.FancySkyLightCloudShadingEnabled()
             || !MainGraphics.DoingCapture
             || !_loaded
         )
@@ -519,10 +519,7 @@ public static class FancySkyClouds
     )
     {
         const int BlurPadding = 128;
-        // use padding of 2 instead of 1 to preserve alignment of double-size pixels in texture with 2x2 blocks used for ddx/ddy
         const int FinalPadding = 2;
-
-        var gamma = PostProcessing.ContentGamma();
 
         var samplerState = wrap
             ? CustomSamplerStates.LinearWrapUClampV
@@ -554,15 +551,13 @@ public static class FancySkyClouds
             finalHeight
         );
 
-        _extractLuminanceEffect
-            .SetParameter("Gamma", gamma)
-            .SetParameter(
-                "Scale",
-                new Vector2(
-                    (float)blurWidth / vanillaCloudTexture.Width,
-                    (float)blurHeight / vanillaCloudTexture.Height
-                )
-            );
+        _extractLuminanceEffect.SetParameter(
+            "Scale",
+            new Vector2(
+                (float)blurWidth / vanillaCloudTexture.Width,
+                (float)blurHeight / vanillaCloudTexture.Height
+            )
+        );
         Blitter.Blit(vanillaCloudTexture, luminanceTarget, _extractLuminanceEffect);
 
         _blurRenderer.Blur(
@@ -603,7 +598,6 @@ public static class FancySkyClouds
                     1f / vanillaCloudTexture.Height
                 )
             )
-            .SetParameter("Gamma", gamma)
             .SetParameter(
                 "Scale",
                 new Vector2(

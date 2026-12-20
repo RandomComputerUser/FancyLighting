@@ -45,7 +45,7 @@ public static class DefaultOptions
     public const bool UseTileEntitySmoothLighting = false;
 
     // Smooth Lighting Preferences
-    public const int NormalMapsIntensity = 5;
+    public const int NormalMapsIntensity = 4;
     public const bool FineNormalMaps = false;
     public const bool UseGrayscaleLighting = false;
 
@@ -86,12 +86,15 @@ public static class DefaultOptions
     // Fancy Sky
     public const bool UseFancySkyRendering = true;
     public const bool UseFancySkyColors = true;
-    public const bool UseFancySkyLighting = true;
+    public const bool UseSkyLightCloudShading = true;
+    public const bool UseSkyLightNormalsShading = false;
+    public const bool UseSkyLightObjectShading = false;
 
     // Fancy Sky Preferences
     public const SkyColorGradientsPreset FancySkyColorGradientsPreset =
         SkyColorGradientsPreset.Natural;
-    public const int CloudShadingStrength = 5;
+    public const int CloudShadingStrength = 6;
+    public const int ObjectShadingStrength = 6;
 
     // Miscellaneous Preferences
     public const bool DepthOfField = false;

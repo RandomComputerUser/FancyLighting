@@ -13,6 +13,8 @@ public sealed class FancySkyColors
 {
     public static FancySkyColors Instance { get; private set; }
 
+    private static Vector3 _cloudySkyColorMult;
+
     private Texture2D _gradientsTexture;
 
     internal FancySkyColors()
@@ -25,6 +27,7 @@ public sealed class FancySkyColors
     private void AddHooks()
     {
         IL_Main.SetBackColor += IL_Main_SetBackColor;
+        IL_Main.SetBackColor += IL_Main_SetBackColor_CloudyColor;
         On_Main.SetBackColor += _Main_SetBackColor;
     }
 
@@ -42,10 +45,9 @@ public sealed class FancySkyColors
         out Color moonColor
     )
     {
-        if (
-            LightingConfig.Instance.FancySkyRenderingEnabled()
-            || LightingConfig.Instance.FancySkyColorsEnabled()
-        )
+        var useFancyColors = LightingConfig.Instance.FancySkyColorsEnabled();
+
+        if (LightingConfig.Instance.FancySkyRenderingEnabled() || useFancyColors)
         {
             // night color is normally overridden on main menu
             info.isInGameMenuOrIsServer = false;
@@ -54,6 +56,9 @@ public sealed class FancySkyColors
                 info.CorruptionBiomeInfluence = 0;
             }
         }
+
+        // make sunlight slightly bluer when it's raining
+        _cloudySkyColorMult = useFancyColors ? new(1f, 1f, 1.15f) : Vector3.One;
 
         orig(info, out sunColor, out moonColor);
     }
@@ -91,6 +96,51 @@ public sealed class FancySkyColors
         }
     }
 
+    private static void IL_Main_SetBackColor_CloudyColor(ILContext context)
+    {
+        try
+        {
+            var cursor = new ILCursor(context);
+
+            var calculateRedCloudyMultMethod = typeof(FancySkyColors)
+                .GetMethod(
+                    nameof(CalculateRedCloudyMult),
+                    BindingFlags.NonPublic | BindingFlags.Static
+                )
+                .AssertNotNull();
+            var calculateGreenCloudyMultMethod = typeof(FancySkyColors)
+                .GetMethod(
+                    nameof(CalculateGreenCloudyMult),
+                    BindingFlags.NonPublic | BindingFlags.Static
+                )
+                .AssertNotNull();
+            var calculateBlueCloudyMultMethod = typeof(FancySkyColors)
+                .GetMethod(
+                    nameof(CalculateBlueCloudyMult),
+                    BindingFlags.NonPublic | BindingFlags.Static
+                )
+                .AssertNotNull();
+            var cloudAlphaField = typeof(Main)
+                .GetField(
+                    nameof(Main.cloudAlpha),
+                    BindingFlags.Public | BindingFlags.Static
+                )
+                .AssertNotNull();
+
+            cursor.GotoNext(instruction => instruction.MatchLdsfld(cloudAlphaField));
+            cursor.GotoNext(MoveType.After, instruction => instruction.MatchLdloc(4));
+            cursor.EmitCall(calculateRedCloudyMultMethod);
+            cursor.GotoNext(MoveType.After, instruction => instruction.MatchLdloc(4));
+            cursor.EmitCall(calculateGreenCloudyMultMethod);
+            cursor.GotoNext(MoveType.After, instruction => instruction.MatchLdloc(4));
+            cursor.EmitCall(calculateBlueCloudyMultMethod);
+        }
+        catch (Exception)
+        {
+            MonoModHooks.DumpIL(ModContent.GetInstance<FancyLightingMod>(), context);
+        }
+    }
+
     private static void SetBaseSkyColor(ref Color bgColor)
     {
         if (!LightingConfig.Instance.FancySkyColorsEnabled())
@@ -103,6 +153,27 @@ public sealed class FancySkyColors
             Instance.CalculateSkyColor(GameTimeUtils.CalculateCurrentHour())
         );
     }
+
+    private static float CalculateRedCloudyMult(float baseMult) =>
+        baseMult
+        * (
+            1f
+            + ((_cloudySkyColorMult.X - 1f) * Math.Clamp((1f - baseMult) / 0.9f, 0f, 1f))
+        );
+
+    private static float CalculateGreenCloudyMult(float baseMult) =>
+        baseMult
+        * (
+            1f
+            + ((_cloudySkyColorMult.Y - 1f) * Math.Clamp((1f - baseMult) / 0.9f, 0f, 1f))
+        );
+
+    private static float CalculateBlueCloudyMult(float baseMult) =>
+        baseMult
+        * (
+            1f
+            + ((_cloudySkyColorMult.Z - 1f) * Math.Clamp((1f - baseMult) / 0.9f, 0f, 1f))
+        );
 
     public Vector3 CalculateSkyColor(double hour)
     {

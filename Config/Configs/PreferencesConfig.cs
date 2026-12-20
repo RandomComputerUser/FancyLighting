@@ -42,6 +42,8 @@ public sealed class PreferencesConfig : ModConfig
 
     public float CloudShadingMultiplier() => CloudShadingStrength / 10f * 0.9f;
 
+    public float ObjectShadingMultiplier() => ObjectShadingStrength / 10f;
+
     public override void OnChanged()
     {
         ModContent.GetInstance<SettingsSystem>()?.OnConfigChange();
@@ -196,6 +198,11 @@ public sealed class PreferencesConfig : ModConfig
     [DefaultValue(DefaultOptions.CloudShadingStrength)]
     [Slider]
     public int CloudShadingStrength { get; set; }
+
+    [Range(1, 10)]
+    [DefaultValue(DefaultOptions.ObjectShadingStrength)]
+    [Slider]
+    public int ObjectShadingStrength { get; set; }
 
     // Miscellaneous
 

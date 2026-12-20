@@ -163,6 +163,7 @@ public sealed class FancyLightingMod : Mod
 
         SpriteBatchEffectLoader.Load();
         BlurRenderer.Load();
+        ObjectShading.Load();
 
         _smoothLightingInstance = new();
         _ambientOcclusionInstance = new();
@@ -226,6 +227,7 @@ public sealed class FancyLightingMod : Mod
             MainGraphics.Unload();
             CustomBlendStates.Unload();
             CustomSamplerStates.Unload();
+            ObjectShading.Unload();
             BlurRenderer.Unload();
             SpriteBatchEffectLoader.Unload();
             Blitter.Unload();
@@ -290,7 +292,7 @@ public sealed class FancyLightingMod : Mod
                 _ambientOcclusionInstance?.Unload();
             }
 
-            if (!LightingConfig.Instance.UseFancySkyLighting)
+            if (!LightingConfig.Instance.UseSkyLightCloudShading)
             {
                 FancySkyClouds.Dispose();
             }
@@ -2260,7 +2262,7 @@ public sealed class FancyLightingMod : Mod
         TileLightScannerOptions options
     )
     {
-        if (LightingConfig.Instance.UseSkyLightLuma())
+        if (LightingConfig.Instance.FancySkyLightNormalsShadingEnabled())
         {
             FancySkyLighting.SetLightMapArea(area);
         }

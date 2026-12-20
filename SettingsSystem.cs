@@ -53,7 +53,7 @@ internal sealed class SettingsSystem : ModSystem
         _lightOnly =
             LightingConfig.Instance.SmoothLightingEnabled()
             && DeveloperConfig.Instance.RenderOnlyLight;
-        _useSkyLightLuma = LightingConfig.Instance.UseSkyLightLuma();
+        _useSkyLightLuma = LightingConfig.Instance.FancySkyLightNormalsShadingEnabled();
         _fancyAtmosphereBackgroundZoom =
             LightingConfig.Instance.FancySkyRenderingEnabled()
                 ? Main.BackgroundViewMatrix.Zoom.Y
@@ -149,13 +149,13 @@ internal sealed class SettingsSystem : ModSystem
                 ) || LightingConfig.Instance.TileEntitySmoothLightingEnabled()
             )
         )
-        || LightingConfig.Instance.FancySkyLightingEnabled()
+        || LightingConfig.Instance.FancySkyLightCloudShadingEnabled()
         || PreferencesConfig.Instance.DepthOfField;
 
     internal static bool NeedsMainMenuCapture() =>
         (
             NeedsPostProcessing()
-            || LightingConfig.Instance.FancySkyLightingEnabled()
+            || LightingConfig.Instance.FancySkyLightCloudShadingEnabled()
             || PreferencesConfig.Instance.DepthOfField
         )
         && !(WorldGenPreviewerCompatibility._useFixes && WorldGen.generatingWorld)

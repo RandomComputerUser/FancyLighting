@@ -225,12 +225,12 @@ float NormalsMultiplierFancySky(float2 tileCoord, float4 tileColor, float4 light
 
 float4 Glow(float2 tileCoord, float4 smoothColor, float3 tileColor, float3 lightColor)
 {
-    float3 glow = tex2D(GlowSampler, tileCoord).rgb;
+    float3 faintGlow = tex2D(GlowSampler, tileCoord).rgb;
     float3 level = saturate((255.0 / 254) * lightColor - (1.0 / 254));
-    float3 bright = max(smoothColor.rgb, lerp(glow, tileColor, level));
+    float3 glow = lerp(faintGlow, tileColor, level);
     
     return float4(
-        lerp(smoothColor.rgb, bright, step(2.5 / 255, glow)),
+        lerp(smoothColor.rgb, glow, step(2.5 / 255, faintGlow)),
         smoothColor.a
     );
 }
@@ -239,10 +239,9 @@ float4 EnhancedGlow(float2 tileCoord, float4 smoothColor)
 {
     float3 selector = tex2D(GlowSampler, tileCoord).rgb;
     float3 glow = tex2D(LightedGlowSampler, tileCoord).rgb;
-    float3 bright = max(smoothColor.rgb, glow);
     
     return float4(
-        lerp(smoothColor.rgb, bright, step(2.5 / 255, selector)),
+        lerp(smoothColor.rgb, glow, step(2.5 / 255, selector)),
         smoothColor.a
     );
 }

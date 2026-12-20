@@ -265,7 +265,13 @@ public sealed class FancySkyRendering
     private static int FancyAtmosphereBgTopY()
     {
         // This code is adapted from vanilla
-        var zoom = Main.BackgroundViewMatrix.Zoom.Y;
+        var zoom = Math.Min(
+            Main.BackgroundViewMatrix.Zoom.Y,
+            (
+                Math.Min((float)Main.screenWidth / Main.screenHeight, 16f / 9f)
+                * Main.screenHeight
+            ) / Main.MinimumZoomComparerX
+        );
         return (int)(
             (0f - Main.screenPosition.Y)
             / ((Main.worldSurface * 16.0) - (600.0 * zoom))

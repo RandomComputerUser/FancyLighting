@@ -198,7 +198,7 @@ public sealed class AmbientOcclusion
                 Main.sceneTilePos
             );
             tileTexturePosition.WorldToTextureTransform(out var tileMatrixTransform);
-            Matrix.Multiply(
+            MatrixUtils.Multiply2x2Homogeneous(
                 ref wallToWorldTransform,
                 ref tileMatrixTransform,
                 out tileMatrixTransform
@@ -221,7 +221,7 @@ public sealed class AmbientOcclusion
                 tile2TexturePosition.WorldToTextureTransform(
                     out var tile2MatrixTransform
                 );
-                Matrix.Multiply(
+                MatrixUtils.Multiply2x2Homogeneous(
                     ref wallToWorldTransform,
                     ref tile2MatrixTransform,
                     out tile2MatrixTransform

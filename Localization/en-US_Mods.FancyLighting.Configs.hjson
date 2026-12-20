@@ -75,6 +75,7 @@ CompatibilityConfig: {
 			May prevent visual issues with semitransparent objects from other mods
 
 			{$Snippets.RequireRenderModeFullHdr}
+			{$Snippets.DisablesSkyLightObjectShading}
 			'''
 	}
 
@@ -353,7 +354,7 @@ PreferencesConfig: {
 
 			Adds a starburst effect radiating from bright objects in addition to bloom
 
-			{$Snippets.RequireRequireRenderModeFullHdrAndHdrBloom}
+			{$Snippets.RequireRenderModeFullHdrAndHdrBloom}
 			'''
 	}
 
@@ -365,7 +366,7 @@ PreferencesConfig: {
 
 			Higher values result in longer diffraction spikes
 
-			{$Snippets.RequireRequireRenderModeFullHdrAndHdrBloom}
+			{$Snippets.RequireRenderModeFullHdrAndHdrBloom}
 			'''
 	}
 
@@ -377,7 +378,7 @@ PreferencesConfig: {
 
 			Higher values result in more pronounced diffraction spikes
 
-			{$Snippets.RequireRequireRenderModeFullHdrAndHdrBloom}
+			{$Snippets.RequireRenderModeFullHdrAndHdrBloom}
 			'''
 	}
 
@@ -475,11 +476,23 @@ PreferencesConfig: {
 		Label: Cloud Shading Strength
 		Tooltip:
 			'''
-			The strength of shading on clouds
+			The strength of shading on clouds due to sunlight and moonlight
 
 			Higher values make clouds appear bumpier
 
-			{$Snippets.RequireFancySkyLightShading}
+			{$Snippets.RequireSkyLightCloudShading}
+			'''
+	}
+
+	ObjectShadingStrength: {
+		Label: Object Shading Strength
+		Tooltip:
+			'''
+			The strength of shading on foreground objects due to sunlight and moonlight
+
+			Higher values increase the contrast of shading
+
+			{$Snippets.RequireSkyLightObjectShading}
 			'''
 	}
 
@@ -721,13 +734,30 @@ LightingConfig: {
 			'''
 	}
 
-	UseFancySkyLighting: {
-		Label: Fancy Sky Light Shading
+	UseSkyLightCloudShading: {
+		Label: Sky Light Cloud Shading
+		Tooltip: Add shading to clouds caused by sunlight and moonlight
+	}
+
+	UseSkyLightNormalsShading: {
+		Label: Sky Light Normals Shading
 		Tooltip:
 			'''
-			Use sunlight and moonlight shading
+			Add shading to normals caused by sunlight and moonlight
 
-			Adds shading to clouds and normal maps from {$Snippets.SmoothLighting}
+			{$Snippets.RequireSmoothLighting}
+			{$Snippets.RequireNormalMaps}
+			'''
+	}
+
+	UseSkyLightObjectShading: {
+		Label: Sky Light Object Shading
+		Tooltip:
+			'''
+			Add shading to foreground objects caused by sunlight and moonlight
+
+			{$Snippets.RequireSmoothLighting}
+			{$Snippets.RequireRenderModeHdr}
 			'''
 	}
 }
@@ -856,11 +886,13 @@ Snippets: {
 	FancySky: "{$LightingConfig.Headers.FancySky}"
 	FancyAtmosphere: "{$LightingConfig.UseFancySkyRendering.Label}"
 	FancySkyLightColors: "{$LightingConfig.UseFancySkyColors.Label}"
-	FancySkyLightShading: "{$LightingConfig.UseFancySkyLighting.Label}"
+	SkyLightCloudShading: "{$LightingConfig.UseSkyLightCloudShading.Label}"
+	SkyLightObjectShading: "{$LightingConfig.UseSkyLightObjectShading.Label}"
 	ToneMappingOperator: "{$PreferencesConfig.ToneMappingOperator.Label}"
 	HdrBloom: "{$PreferencesConfig.HdrBloom.Label}"
 	BasicHdr: "{$RenderMode.BicubicOverbright.Label}"
 	FullHdr: "{$RenderMode.EnhancedHdr.Label}"
+	RequireSmoothLighting: "[c/FF00FF:{$Snippets.SmoothLighting}] [c/FF80FF:must be] [c/FF00FF:enabled] [c/FF80FF:for this setting to have an effect]"
 	RequireRenderModeHdr: "[c/FF00FF:{$Snippets.RenderMode}] [c/FF80FF:must be set to] [c/FF00FF:{$Snippets.BasicHdr}] [c/FF80FF:or] [c/FF00FF:{$Snippets.FullHdr}] [c/FF80FF:for this setting to have an effect]"
 	RequireRenderModeFullHdr: "[c/FF00FF:{$Snippets.RenderMode}] [c/FF80FF:must be set to] [c/FF00FF:{$Snippets.FullHdr}] [c/FF80FF:for this setting to have an effect]"
 	RequireLightMapBlurring: "[c/FF00FF:{$Snippets.LightMapBlurring}] [c/FF80FF:must be] [c/FF00FF:enabled] [c/FF80FF:for this setting to have an effect]"
@@ -868,7 +900,9 @@ Snippets: {
 	RequireGlobalIllumination: "[c/FF00FF:{$Snippets.GlobalIllumination}] [c/FF80FF:must be] [c/FF00FF:enabled] [c/FF80FF:for this setting to have an effect]"
 	RequireFancyAtmosphereOrFancySkyLightColors: "[c/FF00FF:{$Snippets.FancyAtmosphere}] [c/FF80FF:or] [c/FF00FF:{$Snippets.FancySkyLightColors}] [c/FF80FF:must be] [c/FF00FF:enabled] [c/FF80FF:for this setting to have an effect]"
 	RequireFancyAtmosphereOrFullHdr: "[c/FF00FF:{$Snippets.FancyAtmosphere}] [c/FF80FF:or] [c/FF00FF:{$Snippets.FullHdr}] [c/FF80FF:must be] [c/FF00FF:enabled] [c/FF80FF:for this setting to have an effect]"
-	RequireFancySkyLightShading: "[c/FF00FF:{$Snippets.FancySkyLightShading}] [c/FF80FF:must be] [c/FF00FF:enabled] [c/FF80FF:for this setting to have an effect]"
+	RequireSkyLightCloudShading: "[c/FF00FF:{$Snippets.SkyLightCloudShading}] [c/FF80FF:must be] [c/FF00FF:enabled] [c/FF80FF:for this setting to have an effect]"
+	RequireSkyLightObjectShading: "[c/FF00FF:{$Snippets.SkyLightObjectShading}] [c/FF80FF:must be] [c/FF00FF:enabled] [c/FF80FF:for this setting to have an effect]"
+	RequireRenderModeFullHdrAndHdrBloom: "[c/FF00FF:{$Snippets.FullHdr}] [c/FF80FF:and] [c/FF00FF:{$Snippets.HdrBloom}] [c/FF80FF:must be] [c/FF00FF:enabled] [c/FF80FF:for this setting to have an effect]"
 	NoEffectLinearToneMapping: "[c/FF80FF:This setting has no effect when] [c/FF00FF:{$Snippets.ToneMappingOperator}] [c/FF80FF:is set to] [c/FF00FF:{$ToneMappingPreset.Linear.Label}]"
-	RequireRequireRenderModeFullHdrAndHdrBloom: "[c/FF00FF:{$Snippets.FullHdr}] [c/FF80FF:and] [c/FF00FF:{$Snippets.HdrBloom}] [c/FF80FF:must be] [c/FF00FF:enabled] [c/FF80FF:for this setting to have an effect]"
+	DisablesSkyLightObjectShading: "[c/FF80FF:This setting disables] [c/FF00FF:{$Snippets.SkyLightObjectShading}]"
 }

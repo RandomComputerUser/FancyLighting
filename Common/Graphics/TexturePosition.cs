@@ -21,7 +21,7 @@ internal record struct TexturePosition(
         gameViewMatrix.SetViewportOverride(viewport);
         var transform = gameViewMatrix.TransformationMatrix;
         gameViewMatrix.ClearViewportOverride();
-        MatrixUtils.Invert2x2HomogeneousTransformation(ref transform);
+        MatrixUtils.Invert2x2Homogeneous(ref transform);
         return new(
             new Vector2(transform.M41, transform.M42) + screenPosition,
             screenTarget.Width * new Vector2(transform.M11, transform.M12),
@@ -76,7 +76,7 @@ internal record struct TexturePosition(
     public void WorldToTextureTransform(out Matrix transform)
     {
         TextureToWorldTransform(out transform);
-        MatrixUtils.Invert2x2HomogeneousTransformation(ref transform);
+        MatrixUtils.Invert2x2Homogeneous(ref transform);
     }
 
     public void TextureToWorldTransform(out Matrix transform)
@@ -99,7 +99,7 @@ internal record struct TexturePosition(
     public void WorldToVertexTransform(out Matrix transform)
     {
         VertexToWorldTransform(out transform);
-        MatrixUtils.Invert2x2HomogeneousTransformation(ref transform);
+        MatrixUtils.Invert2x2Homogeneous(ref transform);
     }
 
     public void VertexToWorldTransform(out Matrix transform)
