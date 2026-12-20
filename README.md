@@ -19,6 +19,7 @@ View the [Mod.Call() API documentation](ModCallAPI.md) for mod developers.
 - Decreased the default normal maps strength from 5 to 4
 - Tweaked cloud shading
 - Increased the default cloud shading strength from 5 to 6
+- Tweaked Fancy Atmosphere
 - Fixed the Fancy Atmosphere gradient appearing at an incorrect height when using an ultrawide resolution
 - Slightly decreased the brightness of the sun when using Fancy Atmosphere and full HDR rendering
 - Made sunlight/moonlight slightly bluer when it is raining heavily and Fancy Sky Light Colors is enabled
