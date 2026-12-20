@@ -292,7 +292,7 @@ public sealed class FancyLightingMod : Mod
                 _ambientOcclusionInstance?.Unload();
             }
 
-            if (!LightingConfig.Instance.UseFancySkyLighting())
+            if (!LightingConfig.Instance.UseSkyLightCloudShading)
             {
                 FancySkyClouds.Dispose();
             }

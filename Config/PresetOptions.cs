@@ -56,8 +56,14 @@ internal record PresetOptions
 
     public bool UseFancySkyColors { get; init; } = DefaultOptions.UseFancySkyColors;
 
-    public SkyLightShadingMode FancySkyLightingMode { get; init; } =
-        DefaultOptions.FancySkyLightingMode;
+    public bool UseSkyLightCloudShading { get; init; } =
+        DefaultOptions.UseSkyLightCloudShading;
+
+    public bool UseSkyLightNormalsShading { get; init; } =
+        DefaultOptions.UseSkyLightNormalsShading;
+
+    public bool UseSkyLightObjectShading { get; init; } =
+        DefaultOptions.UseSkyLightObjectShading;
 
     public PresetOptions() { }
 
@@ -83,7 +89,9 @@ internal record PresetOptions
 
         UseFancySkyRendering = config.UseFancySkyRendering;
         UseFancySkyColors = config.UseFancySkyColors;
-        FancySkyLightingMode = config.FancySkyLightingMode;
+        UseSkyLightCloudShading = config.UseSkyLightCloudShading;
+        UseSkyLightNormalsShading = config.UseSkyLightNormalsShading;
+        UseSkyLightObjectShading = config.UseSkyLightObjectShading;
     }
 
     public static PresetOptions VanillaPresetOptions =>
@@ -104,7 +112,9 @@ internal record PresetOptions
             SimulateGlobalIllumination = false,
             UseFancySkyRendering = false,
             UseFancySkyColors = false,
-            FancySkyLightingMode = SkyLightShadingMode.NoShading,
+            UseSkyLightCloudShading = false,
+            UseSkyLightNormalsShading = false,
+            UseSkyLightObjectShading = false,
         };
 
     public static PresetOptions LowPresetOptions =>
@@ -125,7 +135,9 @@ internal record PresetOptions
             SimulateGlobalIllumination = false,
             UseFancySkyRendering = true,
             UseFancySkyColors = true,
-            FancySkyLightingMode = SkyLightShadingMode.NoShading,
+            UseSkyLightCloudShading = false,
+            UseSkyLightNormalsShading = false,
+            UseSkyLightObjectShading = false,
         };
 
     public static PresetOptions MediumPresetOptions => new();
@@ -148,7 +160,9 @@ internal record PresetOptions
             SimulateGlobalIllumination = true,
             UseFancySkyRendering = true,
             UseFancySkyColors = true,
-            FancySkyLightingMode = SkyLightShadingMode.NormalsAndCloudShading,
+            UseSkyLightCloudShading = true,
+            UseSkyLightNormalsShading = true,
+            UseSkyLightObjectShading = false,
         };
 
     public static PresetOptions UltraPresetOptions =>
@@ -169,7 +183,9 @@ internal record PresetOptions
             SimulateGlobalIllumination = true,
             UseFancySkyRendering = true,
             UseFancySkyColors = true,
-            FancySkyLightingMode = SkyLightShadingMode.ObjectAndNormalsAndCloudShading,
+            UseSkyLightCloudShading = true,
+            UseSkyLightNormalsShading = true,
+            UseSkyLightObjectShading = true,
         };
 
     public static Dictionary<PresetOptions, SettingsPreset> PresetLookup

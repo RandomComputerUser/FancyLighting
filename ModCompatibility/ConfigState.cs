@@ -22,10 +22,12 @@ internal static class ConfigState
         FancyLightingEngineGlobalIlluminationEnabled = 13,
         FancyAtmosphereEnabled = 14,
         FancySkyLightColorsEnabled = 15,
-        FancySkyLightShadingMode = 16,
-        SmoothLightingActiveLightMapOverride = 17,
-        AmbientOcclusionActiveRenderState = 18,
-        RenderingOptimizationsEnabled = 19,
+        FancySkyLightCloudShadingEnabled = 16,
+        FancySkyLightNormalsShadingEnabled = 17,
+        FancySkyLightObjectShadingEnabled = 18,
+        SmoothLightingActiveLightMapOverride = 19,
+        AmbientOcclusionActiveRenderState = 20,
+        RenderingOptimizationsEnabled = 21,
     }
 
     public const int InvalidValue = -1;
@@ -52,14 +54,6 @@ internal static class ConfigState
         Low = 1,
         Medium = 2,
         High = 3,
-    }
-
-    public enum FancySkyLightShadingMode
-    {
-        NoShading = 0,
-        CloudShading = 1,
-        NormalsAndCloudShading = 2,
-        ObjectAndNormalsAndCloudShading = 3,
     }
 
     public enum SmoothLightingLightMapOverride
@@ -97,7 +91,9 @@ internal static class ConfigState
             ("FancyLightingEngineGlobalIlluminationEnabled", "bool"),
             ("FancyAtmosphereEnabled", "bool"),
             ("FancySkyLightColorsEnabled", "bool"),
-            ("FancySkyLightShadingMode", "FancySkyLightShadingMode"),
+            ("FancySkyLightCloudShadingEnabled", "bool"),
+            ("FancySkyLightNormalsShadingEnabled", "bool"),
+            ("FancySkyLightObjectShadingEnabled", "bool"),
             ("SmoothLightingActiveLightMapOverride", "SmoothLightingLightMapOverride"),
             ("AmbientOcclusionActiveRenderState", "AmbientOcclusionRenderState"),
             ("RenderingOptimizationsEnabled", "bool"),
@@ -112,15 +108,6 @@ internal static class ConfigState
             },
             { "SmoothLightingGlowRenderMode", ["Disabled", "Fast", "Accurate"] },
             { "FancyLightingEngineQuality", ["Disabled", "Low", "Medium", "High"] },
-            {
-                "FancySkyLightShadingMode",
-                [
-                    "NoShading",
-                    "CloudShading",
-                    "NormalsAndCloudShading",
-                    "ObjectAndNormalsAndCloudShading",
-                ]
-            },
             { "SmoothLightingLightMapOverride", ["None", "FullBright", "NearBlack"] },
             {
                 "AmbientOcclusionRenderState",
@@ -130,7 +117,7 @@ internal static class ConfigState
 
     internal static void Load()
     {
-        ConfigStateInfo = new int[20];
+        ConfigStateInfo = new int[22];
         Array.Fill(ConfigStateInfo, InvalidValue);
     }
 
@@ -172,8 +159,6 @@ internal static class ConfigState
         var smoothLighting = config.SmoothLightingEnabled();
         var ambientOcclusion = config.AmbientOcclusionEnabled();
         var fancyLightingEngine = config.FancyLightingEngineEnabled();
-        var fancyAtmosphere = config.FancySkyRenderingEnabled();
-        var fancySkyLightColors = config.FancySkyColorsEnabled();
 
         SetConfigState(ConfigStateIndex.SmoothLightingEnabled, smoothLighting);
         SetConfigState(
@@ -247,23 +232,25 @@ internal static class ConfigState
             ConfigStateIndex.FancyLightingEngineGlobalIlluminationEnabled,
             fancyLightingEngine && config.SimulateGlobalIllumination
         );
-        SetConfigState(ConfigStateIndex.FancyAtmosphereEnabled, fancyAtmosphere);
-        SetConfigState(ConfigStateIndex.FancySkyLightColorsEnabled, fancySkyLightColors);
         SetConfigState(
-            ConfigStateIndex.FancySkyLightShadingMode,
-            (int)(
-                config.FancySkyLightingMode switch
-                {
-                    SkyLightShadingMode.NoShading => FancySkyLightShadingMode.NoShading,
-                    SkyLightShadingMode.CloudShading =>
-                        FancySkyLightShadingMode.CloudShading,
-                    SkyLightShadingMode.NormalsAndCloudShading =>
-                        FancySkyLightShadingMode.NormalsAndCloudShading,
-                    SkyLightShadingMode.ObjectAndNormalsAndCloudShading =>
-                        FancySkyLightShadingMode.ObjectAndNormalsAndCloudShading,
-                    _ => (FancySkyLightShadingMode)InvalidValue,
-                }
-            )
+            ConfigStateIndex.FancyAtmosphereEnabled,
+            config.FancySkyRenderingEnabled()
+        );
+        SetConfigState(
+            ConfigStateIndex.FancySkyLightColorsEnabled,
+            config.FancySkyColorsEnabled()
+        );
+        SetConfigState(
+            ConfigStateIndex.FancySkyLightCloudShadingEnabled,
+            config.FancySkyLightCloudShadingEnabled()
+        );
+        SetConfigState(
+            ConfigStateIndex.FancySkyLightNormalsShadingEnabled,
+            config.FancySkyLightNormalsShadingEnabled()
+        );
+        SetConfigState(
+            ConfigStateIndex.FancySkyLightObjectShadingEnabled,
+            config.FancySkyLightObjectShadingEnabled()
         );
         SetConfigState(
             ConfigStateIndex.SmoothLightingActiveLightMapOverride,

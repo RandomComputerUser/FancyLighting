@@ -14,7 +14,8 @@ View the [Mod.Call() API documentation](ModCallAPI.md) for mod developers.
 ## Latest Version
 
 ### v1.2.14 (2026-12-??)
-- Added object shading to Fancy Sky Light Shading (requires HDR rendering)
+- Added Sky Light Object Shading (requires HDR rendering)
+- Sky Light Cloud Shading and Sky Light Normals Shading can now be enabled separately
 - Decreased the default normal maps strength from 5 to 4
 - Tweaked cloud shading
 - Increased the default cloud shading strength from 5 to 6
