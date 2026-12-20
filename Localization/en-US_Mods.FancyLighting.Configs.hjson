@@ -33,6 +33,18 @@ CompatibilityConfig: {
 			'''
 	}
 
+	DisableUltrawideZoomOverride: {
+		Label: Disable Ultrawide Zoom Override
+		Tooltip:
+			'''
+			Disable the modification of zoom by this mod when using an aspect ratio wider than 16:9
+
+			Without mods, the game is more zoomed in at ultrawide resolutions than at 16:9
+			When this setting is not enabled, this mod decreases zoom to match 16:9
+			May prevent issues with other mods that modify zoom
+			'''
+	}
+
 	# Smooth Lighting
 	
 	DisableSmoothLightingDuringBossFights: {
@@ -69,7 +81,7 @@ CompatibilityConfig: {
 			'''
 			Perform alpha blending between the foreground and background in a gamma-encoded color space
 
-			When this setting is disabled, alpha blending is done in a linear color space
+			When this setting is not enabled, alpha blending is done in a linear color space
 			Vanilla graphics does alpha blending in a gamma-encoded color space
 			Alpha blending in a gamma-encoded color space can make blended colors appear dull
 			May prevent visual issues with semitransparent objects from other mods

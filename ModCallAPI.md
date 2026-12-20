@@ -106,7 +106,9 @@ The names of the entries are (this list may expand in future versions):
 - `"FancyLightingEngineGlobalIlluminationEnabled"`
 - `"FancyAtmosphereEnabled"`
 - `"FancySkyLightColorsEnabled"`
-- `"FancySkyLightShadingMode"`
+- `"FancySkyLightCloudShadingEnabled"`
+- `"FancySkyLightNormalsShadingEnabled"`
+- `"FancySkyLightObjectShadingEnabled"`
 - `"SmoothLightingActiveLightMapOverride"`
 - `"AmbientOcclusionActiveRenderState"`
 - `"RenderingOptimizationsEnabled"`
@@ -142,6 +144,7 @@ Force a particular compatibility setting to be enabled.
 Valid values of `settingName` are (this list may expand in future versions):
 - `"DisableRenderingOptimizations"`
 - `"DisableMainMenuCapture"`
+- `"DisableUltrawideZoomOverride"`
 - `"DisableSmoothLightingDuringBossFights"`
 - `"UseAccurateGlowRendering"`
 - `"DisableHdrEnhancedAlphaBlending"`

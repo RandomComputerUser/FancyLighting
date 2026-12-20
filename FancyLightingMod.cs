@@ -176,6 +176,7 @@ public sealed class FancyLightingMod : Mod
         _blurRenderer = new();
 
         ConfigState.Load();
+        BetterZoomCompatibility.Load();
         CalamityModCompatibility.Load();
         LightsCompatibility.Load();
         SpiritReforgedCompatibility.Load();

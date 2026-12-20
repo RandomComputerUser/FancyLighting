@@ -16,6 +16,9 @@ public sealed class CompatibilityConfig : ModConfig
     public bool MainMenuCaptureDisabled() =>
         _forceDisableMainMenuCapture || DisableMainMenuCapture;
 
+    public bool UltrawideZoomOverrideDisabled() =>
+        _forceDisableUltrawideZoomOverride || DisableUltrawideZoomOverride;
+
     public bool SmoothLightingDuringBossFightsDisabled() =>
         _forceDisableSmoothLightingDuringBossFights
         || DisableSmoothLightingDuringBossFights;
@@ -37,6 +40,7 @@ public sealed class CompatibilityConfig : ModConfig
 
     private static bool _forceDisableRenderingOptimizations;
     private static bool _forceDisableMainMenuCapture;
+    private static bool _forceDisableUltrawideZoomOverride;
     private static bool _forceDisableSmoothLightingDuringBossFights;
     private static bool _forceUseAccurateGlowRendering;
     private static bool _forceDisableHdrEnhancedAlphaBlending;
@@ -59,6 +63,9 @@ public sealed class CompatibilityConfig : ModConfig
                 return true;
             case "DisableMainMenuCapture":
                 _forceDisableMainMenuCapture = true;
+                return true;
+            case "DisableUltrawideZoomOverride":
+                _forceDisableUltrawideZoomOverride = true;
                 return true;
             case "DisableSmoothLightingDuringBossFights":
                 _forceDisableSmoothLightingDuringBossFights = true;
@@ -95,6 +102,9 @@ public sealed class CompatibilityConfig : ModConfig
     [DefaultValue(DefaultOptions.DisableMainMenuCapture)]
     [ReloadRequired]
     public bool DisableMainMenuCapture { get; set; }
+
+    [DefaultValue(DefaultOptions.DisableUltrawideZoomOverride)]
+    public bool DisableUltrawideZoomOverride { get; set; }
 
     [Header("SmoothLighting")]
     [DefaultValue(DefaultOptions.DisableSmoothLightingDuringBossFights)]

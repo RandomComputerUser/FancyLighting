@@ -1,5 +1,6 @@
 ﻿using FancyLighting.Config;
 using FancyLighting.ModCompatibility;
+using Terraria.Graphics;
 using Terraria.Graphics.Effects;
 using Terraria.Graphics.Light;
 
@@ -28,6 +29,33 @@ internal sealed class SettingsSystem : ModSystem
     {
         _parallelOptions = null;
         Filters.Scene.OnPostDraw -= DoNothing;
+    }
+
+    public override void ModifyTransformMatrix(ref SpriteViewMatrix gameViewMatrix)
+    {
+        if (CompatibilityConfig.Instance.UltrawideZoomOverrideDisabled())
+        {
+            return;
+        }
+
+        // This code is adapted from vanilla
+        Main.ForcedMinimumZoom = Math.Min(
+            Main.ForcedMinimumZoom,
+            (
+                Math.Min((float)Main.screenWidth / Main.screenHeight, 16f / 9f)
+                * Main.screenHeight
+            ) / Main.MinimumZoomComparerX
+        );
+
+        Main.BackgroundViewMatrix.Zoom = new(Main.ForcedMinimumZoom);
+
+        if (!BetterZoomCompatibility._useFixes)
+        {
+            gameViewMatrix.Zoom = Vector2.Min(
+                gameViewMatrix.Zoom,
+                new(Main.ForcedMinimumZoom * Math.Clamp(Main.GameZoomTarget, 1f, 2f))
+            );
+        }
     }
 
     internal void OnConfigChange() => _changedConfig = true;
