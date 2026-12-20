@@ -84,7 +84,7 @@ public sealed class BasicTimeBasedColorGradient : ITimedBasedColorGradient
                 }
             }
 
-            return MathHelper.Clamp(baseSlope, minSlope, maxSlope);
+            return Math.Clamp(baseSlope, minSlope, maxSlope);
         }
     }
 

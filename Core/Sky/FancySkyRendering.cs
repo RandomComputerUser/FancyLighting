@@ -178,7 +178,7 @@ public sealed class FancySkyRendering
             // prevent stars from appearing during sunrise/sunset
             var colorOfTheSkiesVec = colorOfTheSkies.ToVector3();
             colorOfTheSkiesVec *= 2.25f;
-            ColorUtils.Convert(out Main.ColorOfTheSkies, colorOfTheSkiesVec);
+            ColorUtils.Assign(ref Main.ColorOfTheSkies, colorOfTheSkiesVec);
             orig(self, sceneArea, artificial);
         }
         finally
@@ -231,7 +231,7 @@ public sealed class FancySkyRendering
 
             var hour = GameTimeUtils.CalculateCurrentHour();
             var sunColorVec = colorGradient.GetColor(hour);
-            ColorUtils.Convert(out sunColor, sunColorVec);
+            ColorUtils.Assign(ref sunColor, sunColorVec);
         }
 
         SpriteBatchEffect effect = null;

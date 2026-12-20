@@ -266,7 +266,7 @@ public sealed class FancySkyColors
             {
                 var hour = minute / 60.0;
                 var colorVec = colorGradient.GetColor(hour);
-                ColorUtils.Convert(out colors[i++], colorVec);
+                ColorUtils.Assign(ref colors[i++], colorVec);
             }
 
             i += width;
