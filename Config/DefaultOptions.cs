@@ -40,7 +40,7 @@ public static class DefaultOptions
     public const bool UseLightMapBlurring = true;
     public const bool UseEnhancedBlurring = true;
     public const bool SimulateNormalMaps = false;
-    public const bool SimulateNonSolidNormals = true;
+    public const bool SimulateNonSolidNormals = false;
     public const bool SimulateTileEntityNormals = false;
     public const bool UseTileEntitySmoothLighting = false;
 
@@ -87,7 +87,7 @@ public static class DefaultOptions
     public const bool UseFancySkyRendering = true;
     public const bool UseFancySkyColors = true;
     public const SkyLightShadingMode FancySkyLightingMode =
-        SkyLightShadingMode.ObjectAndNormalsAndCloudShading;
+        SkyLightShadingMode.CloudShading;
 
     // Fancy Sky Preferences
     public const SkyColorGradientsPreset FancySkyColorGradientsPreset =

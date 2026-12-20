@@ -282,6 +282,28 @@ public sealed class PostProcessing
                 );
             }
 
+            if (
+                separateBackground
+                && smoothLightingInstance.CanDrawSmoothLighting
+                && LightingConfig.Instance.FancySkyLightObjectShadingEnabled()
+            )
+            {
+                _objectShading ??= new();
+                var didShading = _objectShading.RenderObjectShading(
+                    currTarget,
+                    nextTarget,
+                    lightMapTexture,
+                    lightMapTransform,
+                    zoom: cameraMode ? 1f : Main.GameViewMatrix.Zoom.X,
+                    cameraMode: cameraMode
+                );
+
+                if (didShading)
+                {
+                    (currTarget, nextTarget) = (nextTarget, currTarget);
+                }
+            }
+
             if (!hiDef)
             {
                 MainGraphics.ResetSavedTextures();
@@ -327,27 +349,6 @@ public sealed class PostProcessing
 
             if (separateBackground)
             {
-                if (
-                    LightingConfig.Instance.FancySkyLightObjectShadingEnabled()
-                    && smoothLightingInstance.CanDrawSmoothLighting
-                )
-                {
-                    _objectShading ??= new();
-                    var didShading = _objectShading.RenderObjectShading(
-                        currTarget,
-                        nextTarget,
-                        lightMapTexture,
-                        lightMapTransform,
-                        zoom: cameraMode ? 1f : Main.GameViewMatrix.Zoom.X,
-                        cameraMode: cameraMode
-                    );
-
-                    if (didShading)
-                    {
-                        (currTarget, nextTarget) = (nextTarget, currTarget);
-                    }
-                }
-
                 // The brightness of the background isn't normally affected by
                 // Lighting.GlobalBrightness (which is reduced when the player
                 // has the Darkness debuff), but I've decided to change that

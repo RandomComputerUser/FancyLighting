@@ -84,7 +84,8 @@ public sealed class LightingConfig : ModConfig
 
     public bool FancySkyLightObjectShadingEnabled() =>
         (FancySkyLightingMode is SkyLightShadingMode.ObjectAndNormalsAndCloudShading)
-        && HiDefFeaturesEnabled();
+        && SmoothLightingEnabled()
+        && DrawOverbright();
 
     public override void OnChanged()
     {

@@ -16,7 +16,7 @@ internal sealed class ObjectShading
     {
         var effect = EffectLoader.Load("ObjectShading");
         _extractLuminanceEffect = new(effect, "ExtractLuminance");
-        _applyShadingEffect = new(effect, "ApplyShading");
+        _applyShadingEffect = new(effect, "ApplyShading", EffectFeatures.HiDef);
     }
 
     internal static void Unload()

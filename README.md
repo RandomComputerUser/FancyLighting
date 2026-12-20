@@ -14,13 +14,12 @@ View the [Mod.Call() API documentation](ModCallAPI.md) for mod developers.
 ## Latest Version
 
 ### v1.2.14 (2026-12-??)
-- Added object shading to Fancy Sky Light Shading (requires full HDR rendering)
+- Added object shading to Fancy Sky Light Shading (requires HDR rendering)
 - Decreased the default normal maps strength from 5 to 4
 - Tweaked cloud shading
 - Increased the default cloud shading strength from 5 to 6
 - Slightly decreased the brightness of the sun when using Fancy Atmosphere and full HDR rendering
 - Made sunlight/moonlight slightly bluer when it is raining heavily and Fancy Sky Light Colors is enabled
-- Updated some default settings for features that are only enabled when other settings are enabled
 - Fixed a bug with tile entity smooth lighting that caused relics to appear too bright
 - Tweaked tile smooth lighting glow rendering to be slightly more accurate
 - Made a small optimization to full HDR rendering
