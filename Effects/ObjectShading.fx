@@ -1,17 +1,17 @@
 sampler TextureSampler : register(s0);
 sampler LightMapSampler : register(s8);
-sampler ShadingSampler : register(s9);
+sampler LuminanceSampler : register(s9);
 
 float4x4 LightMapTransform;
 
+float2 HalfPixelSize;
 float ShadingStrength;
 float2 LightGradient;
 float LightLuminance;
 
 /* Helper functions *********************************************************************/
 
-// not really luminance but it matches what we do for the light luminance
-float Luminance(float3 color)
+float Luma(float3 color)
 {
     return dot(max(color, 0.0), float3(0.2126, 0.7152, 0.0722));
 }
@@ -46,38 +46,35 @@ float4 ExtractLuminance_PS(float2 texCoord : TEXCOORD0) : COLOR0
     return float4(luminance, 0, 0, 0);
 }
 
-float4 GenerateShading_PS(float2 texCoord : TEXCOORD0) : COLOR0
-{
-    float blurredLuminance = tex2D(TextureSampler, texCoord).r;
-    float2 gradient = float2(ddx(blurredLuminance), ddy(blurredLuminance));
-    float shading = ShadingStrength * dot(gradient, LightGradient) + 1.0;
-    return float4(shading, 0, 0, 0);
-}
-
 float4 ApplyShading_PS(
     float2 texCoord : TEXCOORD0, float2 lightTexCoord : TEXCOORD1
 ) : COLOR0
 {
     const float brightThreshold = 0.5 * 1.2 * 1.5;
-
+    
+    float blurredLuminance = tex2D(LuminanceSampler, texCoord).r;
+    
+    float2 gradient = float2(
+        tex2D(LuminanceSampler, texCoord + float2(HalfPixelSize.x, 0)).r
+          - tex2D(LuminanceSampler, texCoord - float2(HalfPixelSize.x, 0)).r,
+        tex2D(LuminanceSampler, texCoord + float2(0, HalfPixelSize.y)).r
+          - tex2D(LuminanceSampler, texCoord - float2(0, HalfPixelSize.y)).r
+    );
+    float shadingMult = ShadingStrength * dot(gradient, LightGradient) + 1.0;
+    
     float4 screenColor = tex2D(TextureSampler, texCoord);
     float3 lightColor = tex2D(LightMapSampler, lightTexCoord).rgb;
-    screenColor.rgb *= max(lightColor, 1.0);
-    float shadingMult = tex2D(ShadingSampler, texCoord).r;
+    
     float shadingStrength =
         saturate(screenColor.a)
-        * (1.0 - max(
-            smoothstep(
+        * min(
+            1.0 - smoothstep(
                 brightThreshold,
                 1.1 * brightThreshold,
                 max(screenColor.r, max(screenColor.g, screenColor.b))
             ),
-            smoothstep(
-                LightLuminance,
-                1.5 * LightLuminance, 
-                pow(Luminance(lightColor.rgb), 2.4)
-            )
-        ));
+            LightLuminance / max(LightLuminance, Luma(pow(max(lightColor, 0), 2.4)))
+        );
     screenColor.rgb *= pow(max(lerp(1.0, shadingMult, shadingStrength), 0.25), 1.0 / 2.4);
     return screenColor;
 }
@@ -90,15 +87,6 @@ technique ExtractLuminance
     {
         VertexShader = compile vs_3_0 Blit_VS();
         PixelShader = compile ps_3_0 ExtractLuminance_PS();
-    }
-}
-
-technique GenerateShading
-{
-    pass Pass1
-    {
-        VertexShader = compile vs_3_0 Blit_VS();
-        PixelShader = compile ps_3_0 GenerateShading_PS();
     }
 }
 
