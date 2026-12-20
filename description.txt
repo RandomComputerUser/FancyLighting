@@ -3,8 +3,9 @@ Fancy Lighting improves the game's lighting and graphics!
 Features:
 - Smooth lighting
 - Ambient occlusion
-- Accurate shadows
+- Improved light spreading algorithm
 - Improved sky and cloud rendering
+- Object shading in sunlight and moonlight
 - Auto-generated normal maps
 - HDR rendering (tone mapped to SDR)
 - Bloom and depth of field
