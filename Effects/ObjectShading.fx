@@ -62,10 +62,11 @@ float4 ApplyShading_PS(
     
     float4 screenColor = tex2D(TextureSampler, texCoord);
     float3 lightColor = tex2D(LightMapSampler, lightTexCoord).rgb;
+    float3 overbrightColor = screenColor.rgb * max(lightColor, 1.0);
     
     float shadingStrength =
         screenColor.a
-        * (max(screenColor.r, max(screenColor.g, screenColor.b)) < 1.0 ? 1.0 : 0.0)
+        * (max(overbrightColor.r, max(overbrightColor.g, overbrightColor.b)) < 1.0 ? 1.0 : 0.0)
         * (LightLuminance / max(LightLuminance, Luma(pow(max(lightColor, 0), 2.2))));
     screenColor.rgb *= pow(max(lerp(1.0, shadingMult, shadingStrength), 0.25), 1.0 / 2.2);
     return screenColor;
@@ -89,6 +90,7 @@ float4 ApplyShadingHiDef_PS(
     
     float4 screenColor = tex2D(TextureSampler, texCoord);
     float3 lightColor = tex2D(LightMapSampler, lightTexCoord).rgb;
+    float3 overbrightColor = screenColor.rgb * max(lightColor, 1.0);
     
     float shadingStrength =
         saturate(screenColor.a)
@@ -96,7 +98,7 @@ float4 ApplyShadingHiDef_PS(
             1.0 - smoothstep(
                 brightThreshold,
                 1.1 * brightThreshold,
-                max(screenColor.r, max(screenColor.g, screenColor.b))
+                max(overbrightColor.r, max(overbrightColor.g, overbrightColor.b))
             ),
             LightLuminance / max(LightLuminance, Luma(pow(max(lightColor, 0), 2.4)))
         );
