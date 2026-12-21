@@ -39,8 +39,6 @@ public static class FancySkyClouds
         _finalTextureEffect = new(effect, "FinalTexture");
         _cloudShadingEffect = new(effect, "CloudShading");
 
-        _blurRenderer = new();
-
         AddHooks();
 
         _loaded = true;
@@ -48,6 +46,7 @@ public static class FancySkyClouds
 
     internal static void Unload()
     {
+        _overrideCloudTextures = false;
         _loaded = false;
 
         Dispose();
@@ -57,11 +56,14 @@ public static class FancySkyClouds
         _generateGradientsEffect = null;
         _finalTextureEffect = null;
         _cloudShadingEffect = null;
+
         _blurRenderer = null;
     }
 
     internal static void Dispose()
     {
+        _overrideCloudTextures = false;
+
         _blurRenderer?.Dispose();
 
         if (_vanillaCloudTextures is not null && _fancyCloudTextures is not null)
@@ -99,8 +101,7 @@ public static class FancySkyClouds
 
     private static void AddHooks()
     {
-        var mainClass = typeof(Main);
-        var detourMethod = mainClass.GetMethod(
+        var detourMethod = typeof(Main).GetMethod(
             "<DrawSurfaceBG>g__DrawCloud|1826_0",
             BindingFlags.NonPublic | BindingFlags.Static
         );
@@ -126,6 +127,7 @@ public static class FancySkyClouds
             !LightingConfig.Instance.FancySkyLightCloudShadingEnabled()
             || !MainGraphics.DoingCapture
             || !_loaded
+            || !WorldUtils.OnSurface()
         )
         {
             _overrideCloudTextures = false;
@@ -144,14 +146,16 @@ public static class FancySkyClouds
         var baseColorIntercept = shadowColor - (shadowLuminance * baseColorSlope);
         var shadowColorSlope = shadowColor / shadowLuminance;
 
-        var zoomWithFlipping = MainGraphics.InCameraMode
-            ? Vector2.One
-            : new Vector2(1f, MathF.Sign(Main.GameViewMatrix.TransformationMatrix.M22));
-
         var hour = GameTimeUtils.CalculateCurrentHour();
         var (skyLightAngle, _, skyLightMult) =
             FancySkyLighting.CalculateSkyLightAngleAndMultiplier(hour);
-        var normalMapSkyGradientMult = zoomWithFlipping;
+
+        var screenFlipping = MainGraphics.InCameraMode
+            ? Vector2.One
+            : new Vector2(
+                Math.Sign(Main.GameViewMatrix.TransformationMatrix.M11),
+                Math.Sign(Main.GameViewMatrix.TransformationMatrix.M22)
+            );
 
         _cloudShadingEffect
             .SetParameter("InverseGamma", 1f / gamma)
@@ -161,7 +165,7 @@ public static class FancySkyClouds
             .SetParameter("ShadowColorSlope", shadowColorSlope)
             .SetParameter(
                 "SkyLightGradient",
-                -normalMapSkyGradientMult * VectorUtils.CosSin(skyLightAngle)
+                -screenFlipping * VectorUtils.CosSin(skyLightAngle)
             )
             .SetParameter("SkyLightMult", Mix * (float)skyLightMult);
 
@@ -499,7 +503,7 @@ public static class FancySkyClouds
             savedVanillaTexture = vanillaTexture;
         }
 
-        _blurRenderer.Dispose();
+        _blurRenderer?.Dispose();
 
         if (rendered)
         {
@@ -537,19 +541,6 @@ public static class FancySkyClouds
             SurfaceFormat.Single,
             DepthFormat.None
         );
-        var gradientsTarget = new RenderTarget2D(
-            Main.graphics.GraphicsDevice,
-            blurWidth,
-            blurHeight,
-            false,
-            SurfaceFormat.Vector2,
-            DepthFormat.None
-        );
-        var fancyTexture = new RenderTarget2D(
-            Main.graphics.GraphicsDevice,
-            finalWidth,
-            finalHeight
-        );
 
         _extractLuminanceEffect.SetParameter(
             "Scale",
@@ -560,6 +551,7 @@ public static class FancySkyClouds
         );
         Blitter.Blit(vanillaCloudTexture, luminanceTarget, _extractLuminanceEffect);
 
+        _blurRenderer ??= new();
         _blurRenderer.Blur(
             luminanceTarget,
             luminanceTarget,
@@ -569,6 +561,15 @@ public static class FancySkyClouds
             redOnly: true,
             additiveBlend: true,
             additiveBlendMinLevel: 2
+        );
+
+        var gradientsTarget = new RenderTarget2D(
+            Main.graphics.GraphicsDevice,
+            blurWidth,
+            blurHeight,
+            false,
+            SurfaceFormat.Vector2,
+            DepthFormat.None
         );
 
         _generateGradientsEffect.SetParameter(
@@ -581,6 +582,7 @@ public static class FancySkyClouds
             _generateGradientsEffect,
             samplerState: SamplerState.LinearClamp
         );
+        luminanceTarget.Dispose();
 
         _blurRenderer.Blur(
             gradientsTarget,
@@ -588,6 +590,12 @@ public static class FancySkyClouds
             1,
             format: SurfaceFormat.Vector2,
             samplerState: samplerState
+        );
+
+        var fancyTexture = new RenderTarget2D(
+            Main.graphics.GraphicsDevice,
+            finalWidth,
+            finalHeight
         );
 
         _finalTextureEffect
@@ -617,7 +625,6 @@ public static class FancySkyClouds
         Blitter.Blit(gradientsTarget, fancyTexture, _finalTextureEffect);
         MainGraphics.RestoreSavedTextures();
 
-        luminanceTarget.Dispose();
         gradientsTarget.Dispose();
         return fancyTexture;
     }
@@ -668,5 +675,6 @@ public static class FancySkyClouds
         Main.spriteBatch.End();
         SpriteBatchEffectLoader.Reset();
         Main.spriteBatch.Begin(sbParams with { samplerState = _prevSamplerState });
+        _prevSamplerState = null;
     }
 }

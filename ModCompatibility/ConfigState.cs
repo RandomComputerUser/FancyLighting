@@ -23,11 +23,12 @@ internal static class ConfigState
         FancyAtmosphereEnabled = 14,
         FancySkyLightColorsEnabled = 15,
         FancySkyLightCloudShadingEnabled = 16,
-        FancySkyLightNormalsShadingEnabled = 17,
-        FancySkyLightObjectShadingEnabled = 18,
-        SmoothLightingActiveLightMapOverride = 19,
-        AmbientOcclusionActiveRenderState = 20,
-        RenderingOptimizationsEnabled = 21,
+        FancySkyLightBackgroundShadingEnabled = 17,
+        FancySkyLightNormalsShadingEnabled = 18,
+        FancySkyLightObjectShadingEnabled = 19,
+        SmoothLightingActiveLightMapOverride = 20,
+        AmbientOcclusionActiveRenderState = 21,
+        RenderingOptimizationsEnabled = 22,
     }
 
     public const int InvalidValue = -1;
@@ -92,6 +93,7 @@ internal static class ConfigState
             ("FancyAtmosphereEnabled", "bool"),
             ("FancySkyLightColorsEnabled", "bool"),
             ("FancySkyLightCloudShadingEnabled", "bool"),
+            ("FancySkyLightBackgroundShadingEnabled", "bool"),
             ("FancySkyLightNormalsShadingEnabled", "bool"),
             ("FancySkyLightObjectShadingEnabled", "bool"),
             ("SmoothLightingActiveLightMapOverride", "SmoothLightingLightMapOverride"),
@@ -117,7 +119,7 @@ internal static class ConfigState
 
     internal static void Load()
     {
-        ConfigStateInfo = new int[22];
+        ConfigStateInfo = new int[23];
         Array.Fill(ConfigStateInfo, InvalidValue);
     }
 
@@ -243,6 +245,10 @@ internal static class ConfigState
         SetConfigState(
             ConfigStateIndex.FancySkyLightCloudShadingEnabled,
             config.FancySkyLightCloudShadingEnabled()
+        );
+        SetConfigState(
+            ConfigStateIndex.FancySkyLightBackgroundShadingEnabled,
+            config.FancySkyLightBackgroundShadingEnabled()
         );
         SetConfigState(
             ConfigStateIndex.FancySkyLightNormalsShadingEnabled,

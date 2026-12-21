@@ -141,5 +141,5 @@ internal static class TextureUtils
         && !texture.IsDisposed
         && texture.GraphicsDevice is not null
         && !texture.GraphicsDevice.IsDisposed
-        && ReferenceEquals(texture.GraphicsDevice, Main.instance.GraphicsDevice);
+        && ReferenceEquals(texture.GraphicsDevice, Main.graphics.GraphicsDevice);
 }

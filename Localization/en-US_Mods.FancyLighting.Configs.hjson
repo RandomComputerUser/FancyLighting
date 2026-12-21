@@ -750,6 +750,11 @@ LightingConfig: {
 		Tooltip: Add shading to clouds caused by sunlight and moonlight
 	}
 
+	UseSkyLightBackgroundShading: {
+		Label: Sky Light Background Shading
+		Tooltip: Add shading to biome backgrounds caused by sunlight and moonlight
+	}
+
 	UseSkyLightNormalsShading: {
 		Label: Sky Light Normals Shading
 		Tooltip:

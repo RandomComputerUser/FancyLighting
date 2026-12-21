@@ -107,16 +107,8 @@ public sealed class PostProcessing
     internal static float CalculateHiDefBackgroundBrightness() =>
         HiDefBrightnessScale
         * HiDefBackgroundBrightnessMult
-        * (InUnderworld() ? UnderworldBackgroundBrightnessMult : 1f)
+        * (WorldUtils.InUnderworld() ? UnderworldBackgroundBrightnessMult : 1f)
         * (0.95f * Lighting.GlobalBrightness);
-
-    internal static bool OnSurface() =>
-        MainGraphics.ScreenPosition.Y < 16.0 * Main.worldSurface;
-
-    // This code is adapted from vanilla (Main.DrawUnderworldBackground())
-    internal static bool InUnderworld() =>
-        MainGraphics.ScreenPosition.Y + MainGraphics.ScreenHeight
-        >= (Main.maxTilesY - 220) * 16f;
 
     internal SpriteBatchEffect GetBrightenEffect(float brightness) =>
         _brightenEffect.SetParameter("BrightnessMult", brightness);
@@ -286,6 +278,7 @@ public sealed class PostProcessing
                 separateBackground
                 && smoothLightingInstance.CanDrawSmoothLighting
                 && LightingConfig.Instance.FancySkyLightObjectShadingEnabled()
+                && WorldUtils.OnSurface()
             )
             {
                 _objectShading ??= new();

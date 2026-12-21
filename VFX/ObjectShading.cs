@@ -1,5 +1,4 @@
 ﻿using FancyLighting.Core.Sky;
-using Terraria.Graphics;
 
 namespace FancyLighting.VFX;
 
@@ -7,6 +6,7 @@ internal sealed class ObjectShading
 {
     private static FullscreenEffect _extractLuminanceEffect;
     private static FullscreenEffect _applyShadingEffect;
+    private static FullscreenEffect _generateGradientsEffect;
 
     private BlurRenderer _blurRenderer = new();
 
@@ -17,12 +17,14 @@ internal sealed class ObjectShading
         var effect = EffectLoader.Load("ObjectShading");
         _extractLuminanceEffect = new(effect, "ExtractLuminance");
         _applyShadingEffect = new(effect, "ApplyShading", EffectFeatures.HiDef);
+        _generateGradientsEffect = new(effect, "GenerateGradients");
     }
 
     internal static void Unload()
     {
         _extractLuminanceEffect = null;
         _applyShadingEffect = null;
+        _generateGradientsEffect = null;
     }
 
     public void Dispose()
@@ -42,11 +44,6 @@ internal sealed class ObjectShading
         bool cameraMode = false
     )
     {
-        if (!PostProcessing.OnSurface())
-        {
-            return false;
-        }
-
         var hour = GameTimeUtils.CalculateCurrentHour();
         var (skyLightAngle, _, skyLightMult) =
             FancySkyLighting.CalculateSkyLightAngleAndMultiplier(hour);
@@ -86,6 +83,10 @@ internal sealed class ObjectShading
                 Math.Sign(Main.GameViewMatrix.TransformationMatrix.M11),
                 Math.Sign(Main.GameViewMatrix.TransformationMatrix.M22)
             );
+        var shadingStrength =
+            15f
+            * (float)skyLightMult
+            * PreferencesConfig.Instance.ObjectShadingMultiplier();
 
         _applyShadingEffect
             .SetParameter("LightMapTransform", lightMapTransform)
@@ -98,7 +99,7 @@ internal sealed class ObjectShading
             )
             .SetParameter(
                 "LightGradient",
-                -screenFlipping * VectorUtils.CosSin(skyLightAngle)
+                -screenFlipping * shadingStrength * VectorUtils.CosSin(skyLightAngle)
             )
             .SetParameter("LightLuminance", lightLuminance);
 
@@ -109,5 +110,42 @@ internal sealed class ObjectShading
         MainGraphics.RestoreSavedTextures();
 
         return true;
+    }
+
+    public void GenerateGradients(
+        RenderTarget2D src,
+        RenderTarget2D dst,
+        SurfaceFormat format = SurfaceFormat.HalfSingle,
+        SamplerState samplerState = null
+    )
+    {
+        samplerState ??= SamplerState.LinearClamp;
+
+        var width = src.Width;
+        var height = src.Height;
+
+        TextureUtils.MakeSize(ref _luminanceTarget, width, height, format);
+
+        Blitter.Blit(src, _luminanceTarget, _extractLuminanceEffect);
+
+        _blurRenderer.Blur(
+            _luminanceTarget,
+            _luminanceTarget,
+            3,
+            redOnly: true,
+            samplerState: samplerState
+        );
+
+        _generateGradientsEffect.SetParameter(
+            "HalfPixelSize",
+            new Vector2(0.5f / width, 0.5f / height)
+        );
+
+        Blitter.Blit(
+            _luminanceTarget,
+            dst,
+            _generateGradientsEffect,
+            samplerState: samplerState
+        );
     }
 }

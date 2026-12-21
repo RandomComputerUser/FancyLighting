@@ -1,4 +1,5 @@
 ﻿using FancyLighting.Config;
+using FancyLighting.Core.Sky;
 using FancyLighting.ModCompatibility;
 using Terraria.Graphics;
 using Terraria.Graphics.Effects;
@@ -56,6 +57,12 @@ internal sealed class SettingsSystem : ModSystem
                 new(Main.ForcedMinimumZoom * Math.Clamp(Main.GameZoomTarget, 1f, 2f))
             );
         }
+    }
+
+    public override void OnLocalizationsLoaded()
+    {
+        FancySkyClouds.Dispose();
+        FancySkyBackgrounds.Dispose();
     }
 
     internal void OnConfigChange() => _changedConfig = true;
@@ -178,12 +185,14 @@ internal sealed class SettingsSystem : ModSystem
             )
         )
         || LightingConfig.Instance.FancySkyLightCloudShadingEnabled()
+        || LightingConfig.Instance.FancySkyLightBackgroundShadingEnabled()
         || PreferencesConfig.Instance.DepthOfField;
 
     internal static bool NeedsMainMenuCapture() =>
         (
             NeedsPostProcessing()
             || LightingConfig.Instance.FancySkyLightCloudShadingEnabled()
+            || LightingConfig.Instance.FancySkyLightBackgroundShadingEnabled()
             || PreferencesConfig.Instance.DepthOfField
         )
         && !(WorldGenPreviewerCompatibility._useFixes && WorldGen.generatingWorld)

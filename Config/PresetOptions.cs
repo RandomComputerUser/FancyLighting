@@ -59,6 +59,9 @@ internal record PresetOptions
     public bool UseSkyLightCloudShading { get; init; } =
         DefaultOptions.UseSkyLightCloudShading;
 
+    public bool UseSkyLightBackgroundShading { get; init; } =
+        DefaultOptions.UseSkyLightBackgroundShading;
+
     public bool UseSkyLightNormalsShading { get; init; } =
         DefaultOptions.UseSkyLightNormalsShading;
 
@@ -90,6 +93,7 @@ internal record PresetOptions
         UseFancySkyRendering = config.UseFancySkyRendering;
         UseFancySkyColors = config.UseFancySkyColors;
         UseSkyLightCloudShading = config.UseSkyLightCloudShading;
+        UseSkyLightBackgroundShading = config.UseSkyLightBackgroundShading;
         UseSkyLightNormalsShading = config.UseSkyLightNormalsShading;
         UseSkyLightObjectShading = config.UseSkyLightObjectShading;
     }
@@ -113,6 +117,7 @@ internal record PresetOptions
             UseFancySkyRendering = false,
             UseFancySkyColors = false,
             UseSkyLightCloudShading = false,
+            UseSkyLightBackgroundShading = false,
             UseSkyLightNormalsShading = false,
             UseSkyLightObjectShading = false,
         };
@@ -136,6 +141,7 @@ internal record PresetOptions
             UseFancySkyRendering = true,
             UseFancySkyColors = true,
             UseSkyLightCloudShading = false,
+            UseSkyLightBackgroundShading = false,
             UseSkyLightNormalsShading = false,
             UseSkyLightObjectShading = false,
         };
@@ -161,6 +167,7 @@ internal record PresetOptions
             UseFancySkyRendering = true,
             UseFancySkyColors = true,
             UseSkyLightCloudShading = true,
+            UseSkyLightBackgroundShading = true,
             UseSkyLightNormalsShading = true,
             UseSkyLightObjectShading = false,
         };
@@ -184,6 +191,7 @@ internal record PresetOptions
             UseFancySkyRendering = true,
             UseFancySkyColors = true,
             UseSkyLightCloudShading = true,
+            UseSkyLightBackgroundShading = true,
             UseSkyLightNormalsShading = true,
             UseSkyLightObjectShading = true,
         };

@@ -88,6 +88,7 @@ public static class DefaultOptions
     public const bool UseFancySkyRendering = true;
     public const bool UseFancySkyColors = true;
     public const bool UseSkyLightCloudShading = true;
+    public const bool UseSkyLightBackgroundShading = false;
     public const bool UseSkyLightNormalsShading = false;
     public const bool UseSkyLightObjectShading = false;
 

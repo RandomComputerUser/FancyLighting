@@ -20,6 +20,7 @@ public sealed class LightingConfig : ModConfig
         || UseFancySkyRendering
         || UseFancySkyColors
         || UseSkyLightCloudShading
+        || UseSkyLightBackgroundShading
         || UseSkyLightNormalsShading
         || UseSkyLightObjectShading;
 
@@ -67,6 +68,9 @@ public sealed class LightingConfig : ModConfig
     public bool FancySkyLightCloudShadingEnabled() =>
         UseSkyLightCloudShading && Lighting.UsingNewLighting;
 
+    public bool FancySkyLightBackgroundShadingEnabled() =>
+        UseSkyLightBackgroundShading && Lighting.UsingNewLighting;
+
     public bool FancySkyLightNormalsShadingEnabled() =>
         UseSkyLightNormalsShading && SmoothLightingEnabled() && SimulateNormalMaps;
 
@@ -101,6 +105,7 @@ public sealed class LightingConfig : ModConfig
         _useFancySkyRendering = options.UseFancySkyRendering;
         _useFancySkyColors = options.UseFancySkyColors;
         _useSkyLightCloudShading = options.UseSkyLightCloudShading;
+        _useSkyLightBackgroundShading = options.UseSkyLightBackgroundShading;
         _useSkyLightNormalsShading = options.UseSkyLightNormalsShading;
         _useSkyLightObjectShading = options.UseSkyLightObjectShading;
     }
@@ -399,6 +404,19 @@ public sealed class LightingConfig : ModConfig
     }
 
     private bool _useSkyLightCloudShading;
+
+    [DefaultValue(DefaultOptions.UseSkyLightBackgroundShading)]
+    public bool UseSkyLightBackgroundShading
+    {
+        get => _useSkyLightBackgroundShading;
+        set
+        {
+            _useSkyLightBackgroundShading = value;
+            UpdatePreset();
+        }
+    }
+
+    private bool _useSkyLightBackgroundShading;
 
     [DefaultValue(DefaultOptions.UseSkyLightNormalsShading)]
     public bool UseSkyLightNormalsShading

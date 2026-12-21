@@ -5,7 +5,6 @@ sampler LuminanceSampler : register(s9);
 float4x4 LightMapTransform;
 
 float2 HalfPixelSize;
-float ShadingStrength;
 float2 LightGradient;
 float LightLuminance;
 
@@ -14,6 +13,16 @@ float LightLuminance;
 float Luma(float3 color)
 {
     return dot(max(color, 0.0), float3(0.2126, 0.7152, 0.0722));
+}
+
+float2 CalculateGradient(float2 texCoord)
+{
+    return float2(
+        tex2D(LuminanceSampler, texCoord + float2(HalfPixelSize.x, 0)).r
+          - tex2D(LuminanceSampler, texCoord - float2(HalfPixelSize.x, 0)).r,
+        tex2D(LuminanceSampler, texCoord + float2(0, HalfPixelSize.y)).r
+          - tex2D(LuminanceSampler, texCoord - float2(0, HalfPixelSize.y)).r
+    );
 }
 
 /* Vertex shaders ***********************************************************************/
@@ -50,15 +59,8 @@ float4 ApplyShading_PS(
     float2 texCoord : TEXCOORD0, float2 lightTexCoord : TEXCOORD1
 ) : COLOR0
 {
-    float blurredLuminance = tex2D(LuminanceSampler, texCoord).r;
-    
-    float2 gradient = float2(
-        tex2D(LuminanceSampler, texCoord + float2(HalfPixelSize.x, 0)).r
-          - tex2D(LuminanceSampler, texCoord - float2(HalfPixelSize.x, 0)).r,
-        tex2D(LuminanceSampler, texCoord + float2(0, HalfPixelSize.y)).r
-          - tex2D(LuminanceSampler, texCoord - float2(0, HalfPixelSize.y)).r
-    );
-    float shadingMult = ShadingStrength * dot(gradient, LightGradient) + 1.0;
+    float2 gradient = CalculateGradient(texCoord);
+    float shadingMult = dot(gradient, LightGradient) + 1.0;
     
     float4 screenColor = tex2D(TextureSampler, texCoord);
     float3 lightColor = tex2D(LightMapSampler, lightTexCoord).rgb;
@@ -78,15 +80,8 @@ float4 ApplyShadingHiDef_PS(
 {
     const float brightThreshold = 0.5 * 1.2 * 1.5;
     
-    float blurredLuminance = tex2D(LuminanceSampler, texCoord).r;
-    
-    float2 gradient = float2(
-        tex2D(LuminanceSampler, texCoord + float2(HalfPixelSize.x, 0)).r
-          - tex2D(LuminanceSampler, texCoord - float2(HalfPixelSize.x, 0)).r,
-        tex2D(LuminanceSampler, texCoord + float2(0, HalfPixelSize.y)).r
-          - tex2D(LuminanceSampler, texCoord - float2(0, HalfPixelSize.y)).r
-    );
-    float shadingMult = ShadingStrength * dot(gradient, LightGradient) + 1.0;
+    float2 gradient = CalculateGradient(texCoord);
+    float shadingMult = dot(gradient, LightGradient) + 1.0;
     
     float4 screenColor = tex2D(TextureSampler, texCoord);
     float3 lightColor = tex2D(LightMapSampler, lightTexCoord).rgb;
@@ -104,6 +99,18 @@ float4 ApplyShadingHiDef_PS(
         );
     screenColor.rgb *= pow(max(lerp(1.0, shadingMult, shadingStrength), 0.25), 1.0 / 2.4);
     return screenColor;
+}
+
+float4 GenerateGradients_PS(float2 texCoord : TEXCOORD0) : COLOR0
+{
+    return float4(
+        tex2D(TextureSampler, texCoord + float2(HalfPixelSize.x, 0)).r
+          - tex2D(TextureSampler, texCoord - float2(HalfPixelSize.x, 0)).r,
+        tex2D(TextureSampler, texCoord + float2(0, HalfPixelSize.y)).r
+          - tex2D(TextureSampler, texCoord - float2(0, HalfPixelSize.y)).r,
+        0,
+        0
+    );
 }
 
 /* Techniques ***************************************************************************/
@@ -132,5 +139,14 @@ technique ApplyShadingHiDef
     {
         VertexShader = compile vs_3_0 BlitWithLightMap_VS();
         PixelShader = compile ps_3_0 ApplyShadingHiDef_PS();
+    }
+}
+
+technique GenerateGradients
+{
+    pass Pass1
+    {
+        VertexShader = compile vs_3_0 Blit_VS();
+        PixelShader = compile ps_3_0 GenerateGradients_PS();
     }
 }

@@ -172,6 +172,7 @@ public sealed class FancyLightingMod : Mod
         _fancySkyColorsInstance = new();
         _fancySkyRenderingInstance = new();
         FancySkyClouds.Load();
+        FancySkyBackgrounds.Load();
 
         _blurRenderer = new();
 
@@ -208,6 +209,7 @@ public sealed class FancyLightingMod : Mod
 
             _blurRenderer?.Dispose();
 
+            FancySkyBackgrounds.Unload();
             FancySkyClouds.Unload();
             FancySkyLighting.Unload();
             _fancySkyRenderingInstance?.Unload();
@@ -296,6 +298,11 @@ public sealed class FancyLightingMod : Mod
             if (!LightingConfig.Instance.UseSkyLightCloudShading)
             {
                 FancySkyClouds.Dispose();
+            }
+
+            if (!LightingConfig.Instance.UseSkyLightBackgroundShading)
+            {
+                FancySkyBackgrounds.Dispose();
             }
 
             if (
