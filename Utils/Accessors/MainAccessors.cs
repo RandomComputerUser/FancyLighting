@@ -10,6 +10,9 @@ internal static class MainAccessors
     )]
     public static extern void ApplyColorOfTheSkiesToTiles(Main canBeNull);
 
+    [UnsafeAccessor(UnsafeAccessorKind.StaticMethod, Name = "DrawSurfaceBG_GetFogPower")]
+    public static extern float DrawSurfaceBG_GetFogPower(Main canBeNull);
+
     [UnsafeAccessor(UnsafeAccessorKind.Method, Name = "RenderTiles2")]
     public static extern void RenderTiles2(Main obj);
 
