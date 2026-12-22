@@ -380,6 +380,13 @@ public static class FancySkyBackgrounds
             {
                 gradientsTexture = GenerateBackgroundGradients(backgroundTexture);
                 _backgroundGradientTextures[backgroundTexture] = gradientsTexture;
+
+                Blitter.BlitOrSwap(
+                    ref MainGraphics.ScreenTarget,
+                    ref MainGraphics.ScreenTargetSwap
+                );
+                MainGraphics.AssignScreenTargets();
+                Blitter.Blit(MainGraphics.ScreenTargetSwap, MainGraphics.ScreenTarget);
             }
             finally
             {
