@@ -132,8 +132,9 @@ internal sealed class ObjectShading
             _luminanceTarget,
             _luminanceTarget,
             3,
-            redOnly: true,
-            samplerState: samplerState
+            format: format,
+            samplerState: samplerState,
+            redOnly: true
         );
 
         _generateGradientsEffect.SetParameter(
