@@ -19,6 +19,15 @@ public static class FancySkyBackgrounds
 
     private static bool _loaded;
 
+    private delegate void orig_SurfaceBackgroundStylesLoaderMethod(
+        SurfaceBackgroundStylesLoader self
+    );
+
+    private delegate void orig_SurfaceBackgroundStylesLoaderMethod_int(
+        SurfaceBackgroundStylesLoader self,
+        int style
+    );
+
     internal static void Load()
     {
         var effect = EffectLoader.Load("BackgroundShading");
@@ -264,6 +273,88 @@ public static class FancySkyBackgrounds
             );
             End();
         };
+
+        detourMethod = typeof(SurfaceBackgroundStylesLoader).GetMethod(
+            nameof(SurfaceBackgroundStylesLoader.DrawFarTexture),
+            BindingFlags.Public | BindingFlags.Instance
+        );
+        if (detourMethod is not null)
+        {
+            try
+            {
+                MonoModHooks.Add(
+                    detourMethod,
+                    (
+                        orig_SurfaceBackgroundStylesLoaderMethod orig,
+                        SurfaceBackgroundStylesLoader self
+                    ) =>
+                    {
+                        BeginModded();
+                        orig(self);
+                        End();
+                    }
+                );
+            }
+            catch (Exception)
+            {
+                // Unable to add the hook
+            }
+        }
+
+        detourMethod = typeof(SurfaceBackgroundStylesLoader).GetMethod(
+            nameof(SurfaceBackgroundStylesLoader.DrawMiddleTexture),
+            BindingFlags.Public | BindingFlags.Instance
+        );
+        if (detourMethod is not null)
+        {
+            try
+            {
+                MonoModHooks.Add(
+                    detourMethod,
+                    (
+                        orig_SurfaceBackgroundStylesLoaderMethod orig,
+                        SurfaceBackgroundStylesLoader self
+                    ) =>
+                    {
+                        BeginModded();
+                        orig(self);
+                        End();
+                    }
+                );
+            }
+            catch (Exception)
+            {
+                // Unable to add the hook
+            }
+        }
+
+        detourMethod = typeof(SurfaceBackgroundStylesLoader).GetMethod(
+            nameof(SurfaceBackgroundStylesLoader.DrawCloseBackground),
+            BindingFlags.Public | BindingFlags.Instance
+        );
+        if (detourMethod is not null)
+        {
+            try
+            {
+                MonoModHooks.Add(
+                    detourMethod,
+                    (
+                        orig_SurfaceBackgroundStylesLoaderMethod_int orig,
+                        SurfaceBackgroundStylesLoader self,
+                        int style
+                    ) =>
+                    {
+                        BeginModded();
+                        orig(self, style);
+                        End();
+                    }
+                );
+            }
+            catch (Exception)
+            {
+                // Unable to add the hook
+            }
+        }
     }
 
     private static void _Main_DrawSurfaceBG(On_Main.orig_DrawSurfaceBG orig, Main self)
@@ -477,6 +568,20 @@ public static class FancySkyBackgrounds
     private static void Begin()
     {
         if (!_useBackgroundShading)
+        {
+            return;
+        }
+
+        BeginInner();
+    }
+
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
+    private static void BeginModded()
+    {
+        if (
+            !_useBackgroundShading
+            || CompatibilityConfig.Instance.ModdedBackgroundShadingDisabled()
+        )
         {
             return;
         }

@@ -16,6 +16,7 @@ public static class DefaultOptions
     public const bool DisableHdrLightingSync = false;
     public const bool DisableFrameTimingOptimizations = false;
     public const bool DisableSunAndMoonShaders = false;
+    public const bool DisableModdedBackgroundShading = false;
 
     // Developer Settings
     public const bool MonitorPerformance = false;

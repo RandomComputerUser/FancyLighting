@@ -152,6 +152,7 @@ Valid values of `settingName` are (this list may expand in future versions):
 - `"DisableHdrLightingSync"`
 - `"DisableFrameTimingOptimizations"`
 - `"DisableSunAndMoonShaders"`
+- `"DisableModdedBackgroundShading"`
 
 ### RemoveCustomTileLighting
 

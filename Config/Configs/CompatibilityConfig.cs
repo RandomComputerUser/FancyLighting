@@ -1,4 +1,5 @@
 ﻿using System.ComponentModel;
+using FancyLighting.ModCompatibility;
 using Terraria.ModLoader.Config;
 
 namespace FancyLighting.Config.Configs;
@@ -38,6 +39,11 @@ public sealed class CompatibilityConfig : ModConfig
     public bool SunAndMoonShadersDisabled() =>
         _forceDisableSunAndMoonShaders || DisableSunAndMoonShaders;
 
+    public bool ModdedBackgroundShadingDisabled() =>
+        _forceDisableModdedBackgroundShading
+        || DisableModdedBackgroundShading
+        || SpiritReforgedCompatibility._useFixes;
+
     private static bool _forceDisableRenderingOptimizations;
     private static bool _forceDisableMainMenuCapture;
     private static bool _forceDisableUltrawideZoomOverride;
@@ -47,6 +53,7 @@ public sealed class CompatibilityConfig : ModConfig
     private static bool _forceDisableHdrLightingSync;
     private static bool _forceDisableFrameTimingOptimizations;
     private static bool _forceDisableSunAndMoonShaders;
+    private static bool _forceDisableModdedBackgroundShading;
 
     /// <summary>
     /// Force a particular compatibility setting to be enabled.
@@ -84,6 +91,9 @@ public sealed class CompatibilityConfig : ModConfig
                 return true;
             case "DisableSunAndMoonShaders":
                 _forceDisableSunAndMoonShaders = true;
+                return true;
+            case "DisableModdedBackgroundShading":
+                _forceDisableModdedBackgroundShading = true;
                 return true;
             default:
                 return false;
@@ -127,4 +137,7 @@ public sealed class CompatibilityConfig : ModConfig
     [Header("FancySky")]
     [DefaultValue(DefaultOptions.DisableSunAndMoonShaders)]
     public bool DisableSunAndMoonShaders { get; set; }
+
+    [DefaultValue(DefaultOptions.DisableModdedBackgroundShading)]
+    public bool DisableModdedBackgroundShading { get; set; }
 }

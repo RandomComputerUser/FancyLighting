@@ -124,6 +124,18 @@ CompatibilityConfig: {
 			{$Snippets.RequireFancyAtmosphereOrFullHdr}
 			'''
 	}
+
+	DisableModdedBackgroundShading: {
+		Label: Disable Shading on Modded Backgrounds
+		Tooltip:
+			'''
+			Disable shading on biome backgrounds added by mods
+
+			May prevent visual issues in biomes added by other mods
+
+			{$Snippets.RequireSkyLightBackgroundShading}
+			'''
+	}
 }
 
 DeveloperConfig: {
