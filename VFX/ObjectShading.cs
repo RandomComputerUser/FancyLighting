@@ -40,6 +40,7 @@ internal sealed class ObjectShading
         RenderTarget2D dst,
         Texture2D lightMapTexture,
         Matrix lightMapTransform,
+        float strength,
         float zoom = 1f,
         bool cameraMode = false
     )
@@ -58,6 +59,7 @@ internal sealed class ObjectShading
         zoom = Math.Max(zoom, 1f);
         var width = Math.Max((int)(src.Width / zoom), 1);
         var height = Math.Max((int)(src.Height / zoom), 1);
+        strength = Math.Clamp(strength, 0f, 1f);
 
         TextureUtils.MakeSize(
             ref _luminanceTarget,
@@ -91,12 +93,7 @@ internal sealed class ObjectShading
         _applyShadingEffect
             .SetParameter("LightMapTransform", lightMapTransform)
             .SetParameter("HalfPixelSize", new Vector2(0.5f / width, 0.5f / height))
-            .SetParameter(
-                "ShadingStrength",
-                15f
-                    * (float)skyLightMult
-                    * PreferencesConfig.Instance.ObjectShadingMultiplier()
-            )
+            .SetParameter("ShadingStrength", 15f * (float)skyLightMult * strength)
             .SetParameter(
                 "LightGradient",
                 -screenFlipping * shadingStrength * VectorUtils.CosSin(skyLightAngle)
@@ -131,10 +128,12 @@ internal sealed class ObjectShading
         _blurRenderer.Blur(
             _luminanceTarget,
             _luminanceTarget,
-            3,
+            4,
             format: format,
             samplerState: samplerState,
-            redOnly: true
+            redOnly: true,
+            additiveBlend: true,
+            additiveBlendMinLevel: 3
         );
 
         _generateGradientsEffect.SetParameter(

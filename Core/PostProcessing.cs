@@ -287,6 +287,7 @@ public sealed class PostProcessing
                     nextTarget,
                     lightMapTexture,
                     lightMapTransform,
+                    PreferencesConfig.Instance.ObjectShadingMultiplier(),
                     zoom: cameraMode ? 1f : Main.GameViewMatrix.Zoom.X,
                     cameraMode: cameraMode
                 );

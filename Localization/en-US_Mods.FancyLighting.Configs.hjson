@@ -499,6 +499,18 @@ PreferencesConfig: {
 			'''
 	}
 
+	BackgroundShadingStrength: {
+		Label: Background Shading Strength
+		Tooltip:
+			'''
+			The strength of shading on biome backgrounds due to sunlight and moonlight
+
+			Higher values increase the contrast of shading
+
+			{$Snippets.RequireSkyLightBackgroundShading}
+			'''
+	}
+
 	ObjectShadingStrength: {
 		Label: Object Shading Strength
 		Tooltip:
@@ -903,6 +915,7 @@ Snippets: {
 	FancyAtmosphere: "{$LightingConfig.UseFancySkyRendering.Label}"
 	FancySkyLightColors: "{$LightingConfig.UseFancySkyColors.Label}"
 	SkyLightCloudShading: "{$LightingConfig.UseSkyLightCloudShading.Label}"
+	SkyLightBackgroundShading: "{$LightingConfig.UseSkyLightBackgroundShading.Label}"
 	SkyLightObjectShading: "{$LightingConfig.UseSkyLightObjectShading.Label}"
 	ToneMappingOperator: "{$PreferencesConfig.ToneMappingOperator.Label}"
 	HdrBloom: "{$PreferencesConfig.HdrBloom.Label}"
@@ -917,6 +930,7 @@ Snippets: {
 	RequireFancyAtmosphereOrFancySkyLightColors: "[c/FF00FF:{$Snippets.FancyAtmosphere}] [c/FF80FF:or] [c/FF00FF:{$Snippets.FancySkyLightColors}] [c/FF80FF:must be] [c/FF00FF:enabled] [c/FF80FF:for this setting to have an effect]"
 	RequireFancyAtmosphereOrFullHdr: "[c/FF00FF:{$Snippets.FancyAtmosphere}] [c/FF80FF:or] [c/FF00FF:{$Snippets.FullHdr}] [c/FF80FF:must be] [c/FF00FF:enabled] [c/FF80FF:for this setting to have an effect]"
 	RequireSkyLightCloudShading: "[c/FF00FF:{$Snippets.SkyLightCloudShading}] [c/FF80FF:must be] [c/FF00FF:enabled] [c/FF80FF:for this setting to have an effect]"
+	RequireSkyLightBackgroundShading: "[c/FF00FF:{$Snippets.SkyLightBackgroundShading}] [c/FF80FF:must be] [c/FF00FF:enabled] [c/FF80FF:for this setting to have an effect]"
 	RequireSkyLightObjectShading: "[c/FF00FF:{$Snippets.SkyLightObjectShading}] [c/FF80FF:must be] [c/FF00FF:enabled] [c/FF80FF:for this setting to have an effect]"
 	RequireHdrBloom: "[c/FF00FF:{$Snippets.HdrBloom}] [c/FF80FF:must be] [c/FF00FF:enabled] [c/FF80FF:for this setting to have an effect]"
 	NoEffectLinearToneMapping: "[c/FF80FF:This setting has no effect when] [c/FF00FF:{$Snippets.ToneMappingOperator}] [c/FF80FF:is set to] [c/FF00FF:{$ToneMappingPreset.Linear.Label}]"

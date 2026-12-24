@@ -174,8 +174,6 @@ public sealed class FancyLightingMod : Mod
         FancySkyClouds.Load();
         FancySkyBackgrounds.Load();
 
-        _blurRenderer = new();
-
         ConfigState.Load();
         BetterZoomCompatibility.Load();
         CalamityModCompatibility.Load();
@@ -1331,6 +1329,7 @@ public sealed class FancyLightingMod : Mod
 
             if (doDepthOfField)
             {
+                _blurRenderer ??= new();
                 _blurRenderer.Blur(
                     MainGraphics.ScreenTarget,
                     doOverbright ? _backgroundTarget : MainGraphics.ScreenTarget,
@@ -1377,6 +1376,7 @@ public sealed class FancyLightingMod : Mod
                 _postProcessingInstance.GetGammaEffect(gamma)
             );
 
+            _blurRenderer ??= new();
             _blurRenderer.Blur(
                 MainGraphics.ScreenTargetSwap,
                 mainMenu ? MainGraphics.ScreenTarget

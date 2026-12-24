@@ -304,9 +304,13 @@ public static class FancySkyBackgrounds
                 Math.Sign(Main.GameViewMatrix.TransformationMatrix.M22)
             );
         var shadingStrength =
-            15f
+            10f
             * (float)skyLightMult
-            * PreferencesConfig.Instance.ObjectShadingMultiplier();
+            * Math.Clamp(
+                PreferencesConfig.Instance.BackgroundShadingMultiplier(),
+                0f,
+                1f
+            );
 
         _backgroundShadingEffect
             .SetParameter(
@@ -477,6 +481,11 @@ public static class FancySkyBackgrounds
             return;
         }
 
+        BeginInner();
+    }
+
+    private static void BeginInner()
+    {
         var sbParams = Main.spriteBatch.GetParameters();
         _prevCustomEffect = sbParams.customEffect;
         Main.spriteBatch.End();
@@ -494,6 +503,11 @@ public static class FancySkyBackgrounds
             return;
         }
 
+        EndInner();
+    }
+
+    private static void EndInner()
+    {
         var sbParams = Main.spriteBatch.GetParameters();
         Main.spriteBatch.End();
 
