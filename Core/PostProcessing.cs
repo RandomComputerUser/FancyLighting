@@ -1,6 +1,7 @@
 ﻿using FancyLighting.Config.Enums;
 using FancyLighting.VFX;
 using ReLogic.Content;
+using Terraria.GameContent;
 using Terraria.Graphics;
 
 namespace FancyLighting.Core;
@@ -242,7 +243,7 @@ public sealed class PostProcessing
         var disableDither =
             DeveloperConfig.Instance.DisableDithering || tmo is ToneMappingPreset.Linear;
 
-        var lightMapTexture = _ditherNoise; // fallback that won't brighten anything
+        var lightMapTexture = TextureAssets.MagicPixel.Value; // fallback that won't brighten anything
         var lightMapTransform = Matrix.Identity;
 
         if (
