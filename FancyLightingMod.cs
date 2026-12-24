@@ -355,6 +355,13 @@ public sealed class FancyLightingMod : Mod
         MainAccessors.ApplyColorOfTheSkiesToTiles(null);
         MainAccessors.UpdateAtmosphereTransparencyToSkyColor(null);
 
+        _smoothLightingInstance?.InvalidateSmoothLighting();
+
+        if (MainGraphics.InCameraMode)
+        {
+            return;
+        }
+
         Main.GetAreaToLight(
             out var firstTileX,
             out var lastTileX,
@@ -365,8 +372,6 @@ public sealed class FancyLightingMod : Mod
         {
             Lighting.LightTiles(firstTileX, lastTileX, firstTileY, lastTileY);
         }
-
-        _smoothLightingInstance?.InvalidateSmoothLighting();
 
         // Ensure ambient occlusion updates immediately
         MainAccessors.RenderTiles2(Main.instance);

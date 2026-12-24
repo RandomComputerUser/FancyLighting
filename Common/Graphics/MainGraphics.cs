@@ -17,7 +17,7 @@ internal static class MainGraphics
 
     public static Vector2 ScreenPosition =>
         InCameraMode
-            ? 16f * new Vector2(CameraModeArea.X, CameraModeArea.Y)
+            ? new(16 * CameraModeArea.X, 16 * CameraModeArea.Y)
             : Main.screenPosition;
 
     public static int ScreenWidth =>
