@@ -8,10 +8,10 @@ internal static class MatrixUtils
             ((double)transform.M11 * (double)transform.M22)
             - ((double)transform.M12 * (double)transform.M21);
 
-        var inv11 = (double)transform.M22 / det;
-        var inv12 = -(double)transform.M12 / det;
-        var inv21 = -(double)transform.M21 / det;
-        var inv22 = (double)transform.M11 / det;
+        var inv11 = transform.M22 / det;
+        var inv12 = -transform.M12 / det;
+        var inv21 = -transform.M21 / det;
+        var inv22 = transform.M11 / det;
 
         transform.M11 = (float)inv11;
         transform.M12 = (float)inv12;

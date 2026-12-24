@@ -1,10 +1,8 @@
-﻿using System.Reflection;
-
-namespace FancyLighting.ModCompatibility;
+﻿namespace FancyLighting.ModCompatibility;
 
 internal static class BetterZoomCompatibility
 {
-    internal static bool _useFixes = false;
+    internal static bool _useFixes;
 
     internal static void Load()
     {

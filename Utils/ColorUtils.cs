@@ -5,7 +5,7 @@ namespace FancyLighting.Utils;
 
 internal static class ColorUtils
 {
-    private static bool _swapRedAndBlueRgba1010102 = false;
+    private static bool _swapRedAndBlueRgba1010102;
 
     internal static float _gamma = 2.2f;
     internal static float _reciprocalGamma = 1f / 2.2f;

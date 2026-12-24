@@ -6,7 +6,7 @@ namespace FancyLighting.Core.Sky;
 
 public static class FancySkyBackgrounds
 {
-    private static Effect _prevCustomEffect = null;
+    private static Effect _prevCustomEffect;
 
     private static FullscreenEffect _paddingEffect;
     private static SpriteBatchEffect _backgroundShadingEffect;

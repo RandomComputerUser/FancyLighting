@@ -4,7 +4,7 @@ namespace FancyLighting.ModCompatibility;
 
 internal static class SpiritReforgedCompatibility
 {
-    internal static bool _useFixes = false;
+    internal static bool _useFixes;
 
     internal static void Load()
     {

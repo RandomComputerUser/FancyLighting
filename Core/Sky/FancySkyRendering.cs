@@ -273,7 +273,7 @@ public sealed class FancySkyRendering
             ) / Main.MinimumZoomComparerX
         );
         return (int)(
-            (0f - Main.screenPosition.Y)
+            -Main.screenPosition.Y
             / ((Main.worldSurface * 16.0) - (600.0 * zoom))
             * 200.0
             * zoom
