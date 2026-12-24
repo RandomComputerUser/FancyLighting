@@ -169,7 +169,7 @@ internal record PresetOptions
             UseSkyLightCloudShading = true,
             UseSkyLightBackgroundShading = true,
             UseSkyLightNormalsShading = true,
-            UseSkyLightObjectShading = false,
+            UseSkyLightObjectShading = true,
         };
 
     public static PresetOptions UltraPresetOptions =>
