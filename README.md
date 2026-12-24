@@ -15,6 +15,7 @@ View the [Mod.Call() API documentation](ModCallAPI.md) for mod developers.
 
 ### v1.2.14 (2026-12-??)
 - Added Sky Light Object Shading (requires HDR rendering)
+- Added Sky Light Background Shading
 - Sky Light Cloud Shading and Sky Light Normals Shading can now be enabled separately
 - Decreased zoom when using ultrawide resolutions to match 16:9
   - This can be disabled using a new compatibility setting
