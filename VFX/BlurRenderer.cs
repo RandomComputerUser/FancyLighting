@@ -125,6 +125,7 @@ internal sealed class BlurRenderer
 
         _baseWidth = width;
         _baseHeight = height;
+        _additiveBlendMinLevel = additiveBlend ? additiveBlendMinLevel : -1;
     }
 
     private bool EnsureStarburstTargets(int pass)
