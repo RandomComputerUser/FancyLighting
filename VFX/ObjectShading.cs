@@ -51,7 +51,7 @@ internal sealed class ObjectShading
         var lightLuminance = ColorUtils.Luma(
             ColorUtils.GammaToLinear(Main.tileColor.ToVector3())
         );
-        if (skyLightMult <= 0f || lightLuminance <= 0f)
+        if (skyLightMult <= 0.0 || lightLuminance <= 0f)
         {
             return false;
         }

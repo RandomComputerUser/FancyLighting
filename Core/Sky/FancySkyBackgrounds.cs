@@ -389,8 +389,18 @@ public static class FancySkyBackgrounds
         var hour = GameTimeUtils.CalculateCurrentHour();
         var (skyLightAngle, _, skyLightMult) =
             FancySkyLighting.CalculateSkyLightAngleAndMultiplier(hour);
+        skyLightMult *=
+            0.5
+            + (
+                0.5
+                * MathUtils.Smoothstep(
+                    0.1 * Math.PI,
+                    0.4 * Math.PI,
+                    Math.Abs(skyLightAngle - (0.5 * Math.PI))
+                )
+            );
 
-        if (skyLightMult <= 0f)
+        if (skyLightMult <= 0.0)
         {
             _useBackgroundShading = false;
             _overrideBackgroundTextures = false;

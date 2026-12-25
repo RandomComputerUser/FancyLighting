@@ -97,7 +97,7 @@ public static class DefaultOptions
     public const SkyColorGradientsPreset FancySkyColorGradientsPreset =
         SkyColorGradientsPreset.Natural;
     public const int CloudShadingStrength = 6;
-    public const int BackgroundShadingStrength = 6;
+    public const int BackgroundShadingStrength = 8;
     public const int ObjectShadingStrength = 6;
 
     // Miscellaneous Preferences
