@@ -380,6 +380,7 @@ PreferencesConfig: {
 
 			{$Snippets.RequireRenderModeFullHdr}
 			{$Snippets.RequireHdrBloom}
+			{$Snippets.HighPerformanceImpact}
 			'''
 	}
 
