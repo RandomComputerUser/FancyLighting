@@ -170,7 +170,7 @@ internal sealed class BlurRenderer
             passCount,
             format.Value,
             additiveBlend,
-            additiveBlendMinLevel
+            Math.Max(additiveBlendMinLevel, 1)
         );
 
         var upsampleBlend = additiveBlend
