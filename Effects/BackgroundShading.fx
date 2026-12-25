@@ -56,7 +56,7 @@ float4 BackgroundShading_PS(float2 texCoord : TEXCOORD0, float4 color : COLOR0) 
     
     float shadingMult = dot(gradient, SkyLightGradient) + 1.0;
     
-    backgroundColor.rgb *= pow(max(shadingMult, 0.25), InverseGamma);
+    backgroundColor.rgb *= pow(max(shadingMult, 0.1), InverseGamma);
     return backgroundColor;
 }
 
