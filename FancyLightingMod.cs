@@ -421,6 +421,7 @@ public sealed class FancyLightingMod : Mod
         On_Main.RenderTiles += _Main_RenderTiles;
         On_Main.RenderTiles2 += _Main_RenderTiles2;
         On_Main.DrawTiles += _Main_DrawTiles;
+        On_TileDrawing.GetScreenDrawArea += _TileDrawing_GetScreenDrawArea;
         On_Main.RenderWalls += _Main_RenderWalls;
         On_Main.DrawWalls += _Main_DrawWalls;
 
@@ -431,6 +432,9 @@ public sealed class FancyLightingMod : Mod
 
         // Force these methods to be recompiled
         // Otherwise some hooks may fail to be applied due to inlining
+        IL_LightingEngine.ProcessBlur += _ => { };
+        IL_LightingEngine.ProcessArea += _ => { };
+        IL_TileDrawing.Draw += _ => { };
         IL_Main.DrawTileEntities += _ => { };
         IL_Main.RenderBackground += _ => { };
         IL_Main.RenderWater += _ => { };
@@ -438,8 +442,6 @@ public sealed class FancyLightingMod : Mod
         IL_Main.RenderTiles += _ => { };
         IL_Main.RenderTiles2 += _ => { };
         IL_Main.RenderWalls += _ => { };
-        IL_LightingEngine.ProcessBlur += _ => { };
-        IL_LightingEngine.ProcessArea += _ => { };
         IL_Main.DrawCapture += _ => { };
 
         var hasDetours = true;
@@ -1572,17 +1574,29 @@ public sealed class FancyLightingMod : Mod
             return;
         }
 
-        if (MainGraphics.InCameraMode)
+        var prevGfxQuality = Main.gfxQuality;
+        Main.gfxQuality = -1f;
+        try
         {
-            Main.tileBatch.End();
-            Main.spriteBatch.End();
-            DoSmoothLightingBackgroundCameraMode(() => orig(self));
-            Main.tileBatch.Begin();
-            Main.spriteBatch.Begin();
+            if (MainGraphics.InCameraMode)
+            {
+                Main.tileBatch.End();
+                Main.spriteBatch.End();
+                DoSmoothLightingBackgroundCameraMode(() => orig(self));
+                Main.tileBatch.Begin();
+                Main.spriteBatch.Begin();
+            }
+            else
+            {
+                DoSmoothLightingBackground(
+                    () => orig(self),
+                    Main.instance.backgroundTarget
+                );
+            }
         }
-        else
+        finally
         {
-            DoSmoothLightingBackground(() => orig(self), Main.instance.backgroundTarget);
+            Main.gfxQuality = prevGfxQuality;
         }
     }
 
@@ -1799,6 +1813,36 @@ public sealed class FancyLightingMod : Mod
 
         Main.tileBatch.Begin();
         Main.spriteBatch.Begin();
+    }
+
+    private static void _TileDrawing_GetScreenDrawArea(
+        On_TileDrawing.orig_GetScreenDrawArea orig,
+        TileDrawing self,
+        Vector2 screenPosition,
+        Vector2 offSet,
+        out int firstTileX,
+        out int lastTileX,
+        out int firstTileY,
+        out int lastTileY
+    )
+    {
+        orig(
+            self,
+            screenPosition,
+            offSet,
+            out firstTileX,
+            out lastTileX,
+            out firstTileY,
+            out lastTileY
+        );
+
+        if (!LightingConfig.Instance.SmoothLightingEnabled())
+        {
+            return;
+        }
+
+        TileDrawingAccessors._highQualityLightingRequirement(self) = Color.White;
+        TileDrawingAccessors._mediumQualityLightingRequirement(self) = Color.White;
     }
 
     private void _Main_RenderWalls(On_Main.orig_RenderWalls orig, Main self)
