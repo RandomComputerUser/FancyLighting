@@ -27,6 +27,8 @@ public sealed class FancyLightingMod : Mod
     private static bool _useWhiteLightMap;
     private static bool _useBlackLightMap;
 
+    private static float _globalBrightness;
+
     private static FancyLightingMod _instance;
 
     private SmoothLighting _smoothLightingInstance;
@@ -119,6 +121,8 @@ public sealed class FancyLightingMod : Mod
             _smoothLightingInstance._tmpLights = LightMapAccessors
                 ._colors(lightMapInstance)
                 .AssertNotNull();
+            _globalBrightness = Lighting.GlobalBrightness;
+            Lighting.GlobalBrightness = 1f;
         }
 
         LightMapAccessors._colors(lightMapInstance) = doOverride
@@ -128,6 +132,7 @@ public sealed class FancyLightingMod : Mod
         if (!doOverride)
         {
             _smoothLightingInstance._tmpLights = null;
+            Lighting.GlobalBrightness = _globalBrightness;
         }
 
         return true;
@@ -1836,7 +1841,7 @@ public sealed class FancyLightingMod : Mod
             out lastTileY
         );
 
-        if (!LightingConfig.Instance.SmoothLightingEnabled())
+        if (!(_useWhiteLightMap || _useBlackLightMap))
         {
             return;
         }

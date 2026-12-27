@@ -32,3 +32,4 @@ View the [Mod.Call() API documentation](ModCallAPI.md) for mod developers.
 - Fixed a bug with the GetConfigState mod calls that caused the state of the Fancy Atmosphere setting to be incorrectly reported
 - The underworld background is now brightened in camera mode as well when using full HDR rendering
 - Made various optimizations
+- Fixed some potential bugs
