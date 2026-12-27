@@ -1,4 +1,5 @@
-﻿using FancyLighting.Config.Enums;
+﻿using System.Runtime.CompilerServices;
+using FancyLighting.Config.Enums;
 
 namespace FancyLighting.ModCompatibility;
 
@@ -128,18 +129,17 @@ internal static class ConfigState
         ConfigStateInfo = null;
     }
 
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     internal static void SetConfigState(ConfigStateIndex index, int value)
     {
         if (
-            ConfigStateInfo is null
-            || (int)index < 0
-            || (int)index >= ConfigStateInfo.Length
+            ConfigStateInfo is not null
+            && (int)index >= 0
+            && (int)index < ConfigStateInfo.Length
         )
         {
-            return;
+            ConfigStateInfo[(int)index] = value;
         }
-
-        ConfigStateInfo[(int)index] = value;
     }
 
     internal static void SetConfigState(ConfigStateIndex index, bool value) =>

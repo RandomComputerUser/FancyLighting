@@ -1,4 +1,5 @@
 using System.Reflection;
+using System.Runtime.CompilerServices;
 using FancyLighting.Config;
 using FancyLighting.Config.Enums;
 using FancyLighting.Core.LightingEngines;
@@ -94,6 +95,7 @@ public sealed class FancyLightingMod : Mod
         }
     }
 
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     private bool OverrideLightMap(bool doOverride, Vector3[] overrideLights)
     {
         if (!Lighting.UsingNewLighting)
@@ -107,30 +109,28 @@ public sealed class FancyLightingMod : Mod
             return false;
         }
 
-        if (doOverride && overrideLights is null)
-        {
-            return false;
-        }
-
         var lightMapInstance = LightingEngineAccessors
             ._activeLightMap(lightingEngine)
             .AssertNotNull();
 
         if (doOverride)
         {
+            if (overrideLights is null)
+            {
+                return false;
+            }
+
             _smoothLightingInstance._tmpLights = LightMapAccessors
                 ._colors(lightMapInstance)
                 .AssertNotNull();
+            LightMapAccessors._colors(lightMapInstance) = overrideLights;
             _globalBrightness = Lighting.GlobalBrightness;
             Lighting.GlobalBrightness = 1f;
         }
-
-        LightMapAccessors._colors(lightMapInstance) = doOverride
-            ? overrideLights
-            : _smoothLightingInstance._tmpLights;
-
-        if (!doOverride)
+        else
         {
+            LightMapAccessors._colors(lightMapInstance) =
+                _smoothLightingInstance._tmpLights;
             _smoothLightingInstance._tmpLights = null;
             Lighting.GlobalBrightness = _globalBrightness;
         }
