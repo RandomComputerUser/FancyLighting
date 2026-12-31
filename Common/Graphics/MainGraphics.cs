@@ -50,6 +50,7 @@ internal static class MainGraphics
         CameraModeSettings = null;
         _captureCamera = null;
 
+        _field_activeSettings = null;
         _field_filterFrameBuffer1 = null;
         _field_filterFrameBuffer2 = null;
 
