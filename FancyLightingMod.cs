@@ -538,7 +538,7 @@ public sealed class FancyLightingMod : Mod
                     return;
                 }
 
-                if (PreferencesConfig.Instance.DepthOfField)
+                if (PreferencesConfig.Instance.DepthOfFieldEnabled())
                 {
                     SeparateBackground(cameraMode: false, mainMenu: true);
                 }
@@ -1249,7 +1249,7 @@ public sealed class FancyLightingMod : Mod
         var doOverbright =
             LightingConfig.Instance.SmoothLightingEnabled()
             && LightingConfig.Instance.DrawOverbright();
-        var doDepthOfField = PreferencesConfig.Instance.DepthOfField;
+        var doDepthOfField = PreferencesConfig.Instance.DepthOfFieldEnabled();
 
         if (
             MainGraphics.InCameraMode
@@ -1293,7 +1293,7 @@ public sealed class FancyLightingMod : Mod
         var doOverbright =
             LightingConfig.Instance.SmoothLightingEnabled()
             && LightingConfig.Instance.DrawOverbright();
-        var doDepthOfField = PreferencesConfig.Instance.DepthOfField;
+        var doDepthOfField = PreferencesConfig.Instance.DepthOfFieldEnabled();
 
         if (!MainGraphics.InCameraMode || !(doOverbright || doDepthOfField))
         {
@@ -1318,7 +1318,7 @@ public sealed class FancyLightingMod : Mod
             LightingConfig.Instance.SmoothLightingEnabled()
             && LightingConfig.Instance.DrawOverbright()
             && !mainMenu;
-        var doDepthOfField = PreferencesConfig.Instance.DepthOfField;
+        var doDepthOfField = PreferencesConfig.Instance.DepthOfFieldEnabled();
         var hiDef = LightingConfig.Instance.HiDefFeaturesEnabled();
         var hdrCompatBlending =
             SettingsSystem.HdrEnhancedAlphaBlendingDisabled() && !mainMenu;

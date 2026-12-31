@@ -20,14 +20,15 @@ View the [Mod.Call() API documentation](ModCallAPI.md) for mod developers.
 - Sky Light Cloud Shading and Sky Light Normals Shading can now be enabled separately
 - Decreased zoom when using ultrawide resolutions to match 16:9
   - This can be disabled using a new compatibility setting
-- Decreased the default normal maps strength from 5 to 4
+- Decreased the default Normal Map Strength from 5 to 4
 - Tweaked cloud shading
-- Increased the default cloud shading strength from 5 to 6
+- Increased the default Cloud Shading Strength from 5 to 6
 - Tweaked Fancy Atmosphere
 - Made sunlight/moonlight slightly bluer when it is raining heavily and Fancy Sky Light Colors is enabled
 - Fixed a bug with tile entity smooth lighting that caused relics to appear too bright
 - Tweaked tile smooth lighting glow rendering to be slightly more accurate
 - Fixed a bug that caused rain to affect the strength of Fancy Sky Light Shading even while in space
+- Fixed a bug that caused Depth of Field to not automatically enable color lighting despite needing it
 - Fixed a bug with starburst that occurred in the Abyss from Calamity Mod
 - Fixed a bug with the GetConfigState mod calls that caused the state of the Fancy Atmosphere setting to be incorrectly reported
 - The underworld background is now brightened in camera mode as well when using full HDR rendering

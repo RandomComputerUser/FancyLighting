@@ -69,7 +69,10 @@ internal sealed class SettingsSystem : ModSystem
 
     internal void SettingsUpdate(bool startup = false)
     {
-        if (LightingConfig.Instance.NeedsColorLightMode())
+        if (
+            LightingConfig.Instance.NeedsColorLightMode()
+            || PreferencesConfig.Instance.NeedsColorLightMode()
+        )
         {
             if (Lighting.Mode is not LightMode.Color)
             {
@@ -191,14 +194,14 @@ internal sealed class SettingsSystem : ModSystem
         )
         || LightingConfig.Instance.FancySkyLightCloudShadingEnabled()
         || LightingConfig.Instance.FancySkyLightBackgroundShadingEnabled()
-        || PreferencesConfig.Instance.DepthOfField;
+        || PreferencesConfig.Instance.DepthOfFieldEnabled();
 
     internal static bool NeedsMainMenuCapture() =>
         (
             NeedsPostProcessing()
             || LightingConfig.Instance.FancySkyLightCloudShadingEnabled()
             || LightingConfig.Instance.FancySkyLightBackgroundShadingEnabled()
-            || PreferencesConfig.Instance.DepthOfField
+            || PreferencesConfig.Instance.DepthOfFieldEnabled()
         )
         && !(WorldGenPreviewerCompatibility._useFixes && WorldGen.generatingWorld)
         && (

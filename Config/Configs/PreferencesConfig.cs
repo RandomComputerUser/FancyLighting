@@ -11,6 +11,8 @@ public sealed class PreferencesConfig : ModConfig
     // Handled automatically by tModLoader
     public static PreferencesConfig Instance;
 
+    public bool NeedsColorLightMode() => DepthOfField;
+
     public float OutputGamma() => OutputImageGamma / 100f;
 
     public bool UseCustomGamma() => OutputImageGamma != DefaultOptions.OutputImageGamma;
@@ -45,6 +47,8 @@ public sealed class PreferencesConfig : ModConfig
     public float BackgroundShadingMultiplier() => BackgroundShadingStrength / 10f;
 
     public float ObjectShadingMultiplier() => ObjectShadingStrength / 10f;
+
+    public bool DepthOfFieldEnabled() => DepthOfField && Lighting.UsingNewLighting;
 
     public override void OnChanged()
     {
