@@ -99,6 +99,9 @@ public sealed class WaterReflection
             ? default
             : LightingEngineAccessors._activeProcessedArea(lightingEngine);
 
+        var showInvisibleWalls = Main.ShouldShowInvisibleWalls();
+        var surfaceLevel = (int)Main.worldSurface;
+
         var i = 0;
         var j = 0;
         for (var x = xmin; x < xmax; ++x)
@@ -115,6 +118,23 @@ public sealed class WaterReflection
             var requestedCeilingHeight = ceilingHeight;
             for (var y = ymin; y < ymax; ++y)
             {
+                var isTileSolid =
+                    canCheckColumnLighting
+                    && y >= lightMapArea.Top
+                    && y < lightMapArea.Bottom
+                    && lightMasks[k] is LightMaskMode.Solid
+                    && TileUtils.IsSolid(x, y);
+
+                if (
+                    requestedCeilingHeight != ceilingHeight
+                    && !isTileSolid
+                    && y <= surfaceLevel
+                    && TileUtils.DoesWallLetLightThrough(x, y, showInvisibleWalls)
+                )
+                {
+                    requestedCeilingHeight = ceilingHeight;
+                }
+
                 ref var liquid = ref liquidCache[j++];
                 var liquidAmount = liquid.VisibleLiquidLevel;
                 if (
@@ -135,12 +155,19 @@ public sealed class WaterReflection
                         liquidAmount = MathF.Round(16f * liquidAmount);
                         depth = 16 * (int)liquidAmount;
 
+                        ceilingHeight = requestedCeilingHeight;
                         ColorUtils.Assign(ref depthArray[i], depth, ceilingHeight);
                         depth += 256;
                     }
                     else
                     {
+                        if (!(positiveDepth || isTileSolid))
+                        {
+                            ceilingHeight = requestedCeilingHeight;
+                        }
+
                         ColorUtils.Assign(ref depthArray[i], depth, ceilingHeight);
+
                         if (positiveDepth)
                         {
                             depth += 256;
@@ -148,32 +175,22 @@ public sealed class WaterReflection
                         else
                         {
                             depth = 0;
-                            ceilingHeight = requestedCeilingHeight;
                         }
                     }
                 }
                 else
                 {
+                    if (!isTileSolid)
+                    {
+                        ceilingHeight = requestedCeilingHeight;
+                    }
+
                     ColorUtils.Assign(ref depthArray[i], depth, ceilingHeight);
                     depth = 0;
-                    ceilingHeight = requestedCeilingHeight;
                 }
 
                 ceilingHeight += 256;
-                if (
-                    canCheckColumnLighting
-                    && y >= lightMapArea.Top
-                    && y < lightMapArea.Bottom
-                    && lightMasks[k] is LightMaskMode.Solid
-                    && TileUtils.IsSolid(x, y)
-                )
-                {
-                    requestedCeilingHeight = 0;
-                }
-                else
-                {
-                    requestedCeilingHeight = ceilingHeight;
-                }
+                requestedCeilingHeight = isTileSolid ? 0 : ceilingHeight;
 
                 ++i;
                 ++k;
