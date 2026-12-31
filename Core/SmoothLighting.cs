@@ -908,19 +908,6 @@ public sealed class SmoothLighting
                     SettingsSystem._parallelOptions,
                     (x) =>
                     {
-                        [MethodImpl(MethodImplOptions.AggressiveInlining)]
-                        static bool FilterBlur(
-                            bool nonSolid,
-                            LightMaskMode lightMask,
-                            LightMaskMode otherLightMask,
-                            int otherX,
-                            int otherY
-                        ) =>
-                            nonSolid
-                                ? otherLightMask is not LightMaskMode.Solid
-                                    || !TileUtils.IsSolid(otherX, otherY)
-                                : otherLightMask == lightMask;
-
                         var myHeight = height;
                         var myLightMasks = lightMasks;
                         var myColors = colors;
@@ -942,11 +929,20 @@ public sealed class SmoothLighting
                                     isSolid && !TileUtils.IsSolid(tileX, tileY);
                                 isSolid &= !isNonSolid;
 
+                                [MethodImpl(MethodImplOptions.AggressiveInlining)]
+                                bool FilterBlur(
+                                    LightMaskMode otherLightMask,
+                                    int otherX,
+                                    int otherY
+                                ) =>
+                                    isNonSolid
+                                        ? otherLightMask is not LightMaskMode.Solid
+                                            || !TileUtils.IsSolid(otherX, otherY)
+                                        : otherLightMask == mask;
+
                                 var upperLeftMult =
                                     isSolid ? 0.5f
                                     : FilterBlur(
-                                        isNonSolid,
-                                        mask,
                                         myLightMasks[i - myHeight - 1],
                                         tileX - 1,
                                         tileY - 1
@@ -956,8 +952,6 @@ public sealed class SmoothLighting
                                 var leftMult =
                                     isSolid
                                     || FilterBlur(
-                                        isNonSolid,
-                                        mask,
                                         myLightMasks[i - myHeight],
                                         tileX - 1,
                                         tileY
@@ -967,8 +961,6 @@ public sealed class SmoothLighting
                                 var lowerLeftMult =
                                     isSolid ? 0.5f
                                     : FilterBlur(
-                                        isNonSolid,
-                                        mask,
                                         myLightMasks[i - myHeight + 1],
                                         tileX - 1,
                                         tileY + 1
@@ -977,32 +969,18 @@ public sealed class SmoothLighting
                                     : 0f;
                                 var upperMult =
                                     isSolid
-                                    || FilterBlur(
-                                        isNonSolid,
-                                        mask,
-                                        myLightMasks[i - 1],
-                                        tileX,
-                                        tileY - 1
-                                    )
+                                    || FilterBlur(myLightMasks[i - 1], tileX, tileY - 1)
                                         ? 2f
                                         : 0f;
                                 var middleMult = isSolid ? 8f : 4f;
                                 var lowerMult =
                                     isSolid
-                                    || FilterBlur(
-                                        isNonSolid,
-                                        mask,
-                                        myLightMasks[i + 1],
-                                        tileX,
-                                        tileY + 1
-                                    )
+                                    || FilterBlur(myLightMasks[i + 1], tileX, tileY + 1)
                                         ? 2f
                                         : 0f;
                                 var upperRightMult =
                                     isSolid ? 0.5f
                                     : FilterBlur(
-                                        isNonSolid,
-                                        mask,
                                         myLightMasks[i + myHeight - 1],
                                         tileX + 1,
                                         tileY - 1
@@ -1012,8 +990,6 @@ public sealed class SmoothLighting
                                 var rightMult =
                                     isSolid
                                     || FilterBlur(
-                                        isNonSolid,
-                                        mask,
                                         myLightMasks[i + myHeight],
                                         tileX + 1,
                                         tileY
@@ -1023,8 +999,6 @@ public sealed class SmoothLighting
                                 var lowerRightMult =
                                     isSolid ? 0.5f
                                     : FilterBlur(
-                                        isNonSolid,
-                                        mask,
                                         myLightMasks[i + myHeight + 1],
                                         tileX + 1,
                                         tileY + 1
