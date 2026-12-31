@@ -68,6 +68,10 @@ internal record PresetOptions
     public bool UseSkyLightObjectShading { get; init; } =
         DefaultOptions.UseSkyLightObjectShading;
 
+    // Liquid Rendering
+
+    public bool UseWaterReflections { get; init; } = DefaultOptions.UseWaterReflections;
+
     public PresetOptions() { }
 
     public PresetOptions(LightingConfig config)
@@ -96,6 +100,8 @@ internal record PresetOptions
         UseSkyLightBackgroundShading = config.UseSkyLightBackgroundShading;
         UseSkyLightNormalsShading = config.UseSkyLightNormalsShading;
         UseSkyLightObjectShading = config.UseSkyLightObjectShading;
+
+        UseWaterReflections = config.UseWaterReflections;
     }
 
     public static PresetOptions VanillaPresetOptions =>
@@ -120,6 +126,7 @@ internal record PresetOptions
             UseSkyLightBackgroundShading = false,
             UseSkyLightNormalsShading = false,
             UseSkyLightObjectShading = false,
+            UseWaterReflections = false,
         };
 
     public static PresetOptions LowPresetOptions =>
@@ -144,6 +151,7 @@ internal record PresetOptions
             UseSkyLightBackgroundShading = false,
             UseSkyLightNormalsShading = false,
             UseSkyLightObjectShading = false,
+            UseWaterReflections = false,
         };
 
     public static PresetOptions MediumPresetOptions => new();
@@ -170,6 +178,7 @@ internal record PresetOptions
             UseSkyLightBackgroundShading = true,
             UseSkyLightNormalsShading = true,
             UseSkyLightObjectShading = true,
+            UseWaterReflections = false,
         };
 
     public static PresetOptions UltraPresetOptions =>
@@ -194,6 +203,7 @@ internal record PresetOptions
             UseSkyLightBackgroundShading = true,
             UseSkyLightNormalsShading = true,
             UseSkyLightObjectShading = true,
+            UseWaterReflections = true,
         };
 
     public static Dictionary<PresetOptions, SettingsPreset> PresetLookup

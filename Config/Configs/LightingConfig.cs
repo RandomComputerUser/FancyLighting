@@ -22,7 +22,8 @@ public sealed class LightingConfig : ModConfig
         || UseSkyLightCloudShading
         || UseSkyLightBackgroundShading
         || UseSkyLightNormalsShading
-        || UseSkyLightObjectShading;
+        || UseSkyLightObjectShading
+        || UseWaterReflections;
 
     // Smooth Lighting
 
@@ -77,6 +78,9 @@ public sealed class LightingConfig : ModConfig
     public bool FancySkyLightObjectShadingEnabled() =>
         UseSkyLightObjectShading && SmoothLightingEnabled() && DrawOverbright();
 
+    public bool WaterReflectionsEnabled() =>
+        UseWaterReflections && Lighting.UsingNewLighting;
+
     public override void OnChanged()
     {
         ModContent.GetInstance<SettingsSystem>()?.OnConfigChange();
@@ -108,6 +112,8 @@ public sealed class LightingConfig : ModConfig
         _useSkyLightBackgroundShading = options.UseSkyLightBackgroundShading;
         _useSkyLightNormalsShading = options.UseSkyLightNormalsShading;
         _useSkyLightObjectShading = options.UseSkyLightObjectShading;
+
+        _useWaterReflections = options.UseWaterReflections;
     }
 
     public void UpdatePreset()
@@ -443,4 +449,20 @@ public sealed class LightingConfig : ModConfig
     }
 
     private bool _useSkyLightObjectShading;
+
+    // Liquid Rendering
+
+    [Header("LiquidRendering")]
+    [DefaultValue(DefaultOptions.UseWaterReflections)]
+    public bool UseWaterReflections
+    {
+        get => _useWaterReflections;
+        set
+        {
+            _useWaterReflections = value;
+            UpdatePreset();
+        }
+    }
+
+    private bool _useWaterReflections;
 }

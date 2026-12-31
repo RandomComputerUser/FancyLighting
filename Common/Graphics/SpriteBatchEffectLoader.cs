@@ -25,6 +25,10 @@ internal static class SpriteBatchEffectLoader
             }
         }
 
+        // The following hooks are needed to be able to override the TileBatch effect
+        // TileBatch should use the effect from its own SpriteBatch, so I don't know why these hooks are needed
+        // But it doesn't work without these hooks
+
         detourMethod = typeof(TileBatch).GetMethod(
             "DrawBatch",
             BindingFlags.NonPublic | BindingFlags.Instance
@@ -74,7 +78,7 @@ internal static class SpriteBatchEffectLoader
         SpriteBatch self
     )
     {
-        if (!ReferenceEquals(self, Main.spriteBatch))
+        if (!ReferenceEquals(self.GraphicsDevice, Main.graphics.GraphicsDevice))
         {
             orig(self);
             return;
@@ -112,8 +116,9 @@ internal static class SpriteBatchEffectLoader
             orig(self);
         }
 
-        SetMatrixTransform(self, _activeEffect);
-        _activeEffect.ApplyTechnique();
+        _activeEffect
+            .SetSpriteBatchTransform(in SpriteBatchAccessors.transformMatrix(self))
+            .ApplyTechnique();
         SpriteBatchAccessors.customEffect(self) = _activeEffect.Effect;
     }
 
@@ -146,10 +151,4 @@ internal static class SpriteBatchEffectLoader
 
         orig(self);
     }
-
-    private static void SetMatrixTransform(
-        SpriteBatch spriteBatch,
-        SpriteBatchEffect effect
-    ) =>
-        effect.SetSpriteBatchTransform(SpriteBatchAccessors.transformMatrix(spriteBatch));
 }

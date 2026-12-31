@@ -26,8 +26,8 @@ internal static class MatrixUtils
     }
 
     public static void Multiply2x2Homogeneous(
-        ref Matrix matrix1,
-        ref Matrix matrix2,
+        in Matrix matrix1,
+        in Matrix matrix2,
         out Matrix result
     )
     {

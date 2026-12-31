@@ -161,9 +161,9 @@ public abstract class FancyLightingEngineFloatDecay : FancyLightingEngineBase
                     {
                         myLightMasks[j] = paramLightMasks[j] switch
                         {
-                            LightMaskMode.Solid => TileUtils.IsNonSolid(x, y)
-                                ? _lightNonSolidDecay
-                                : _lightSolidDecay,
+                            LightMaskMode.Solid => TileUtils.IsSolid(x, y)
+                                ? _lightSolidDecay
+                                : _lightNonSolidDecay,
                             LightMaskMode.Water => _lightWaterDecay,
                             LightMaskMode.Honey => _lightHoneyDecay,
                             _ => _lightAirDecay,

@@ -172,6 +172,11 @@ internal sealed class SettingsSystem : ModSystem
                     ? LightingConfig.Instance.UseSmoothLighting
                     : LightingConfig.Instance.SmoothLightingEnabled()
             ) && LightingConfig.Instance.DrawOverbright()
+        )
+        || (
+            unloadCheck
+                ? LightingConfig.Instance.UseWaterReflections
+                : LightingConfig.Instance.WaterReflectionsEnabled()
         );
 
     private static bool NeedsCapture() =>

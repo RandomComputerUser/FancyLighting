@@ -221,20 +221,26 @@ public sealed class PostProcessing
         ref RenderTarget2D screenTarget,
         ref RenderTarget2D screenTargetSwap,
         RenderTarget2D backgroundTarget,
-        SmoothLighting smoothLightingInstance
+        SmoothLighting smoothLightingInstance,
+        WaterReflection waterReflectionInstance
     )
     {
         var currTarget = screenTarget;
         var nextTarget = screenTargetSwap;
 
         var mainMenu = Main.gameMenu;
+        var cameraMode = MainGraphics.InCameraMode;
         var hiDef = LightingConfig.Instance.HiDefFeaturesEnabled();
         var doBloom = hiDef && PreferencesConfig.Instance.HdrBloom;
         var depthOfField = PreferencesConfig.Instance.DepthOfField;
         var hdrCompatBlending = SettingsSystem.HdrEnhancedAlphaBlendingDisabled();
         var separateBackground =
             backgroundTarget is not null && !hdrCompatBlending && !mainMenu;
-        var cameraMode = MainGraphics.InCameraMode;
+        var doWaterReflection =
+            !mainMenu
+            && !cameraMode
+            && LightingConfig.Instance.WaterReflectionsEnabled()
+            && waterReflectionInstance.IsDepthValid;
         var tmo = PreferencesConfig.Instance.ToneMappingOperator;
         var doColorGrading = hiDef && PreferencesConfig.Instance.VibranceBoost != 0;
         var customGamma = !cameraMode && PreferencesConfig.Instance.UseCustomGamma();
@@ -264,13 +270,13 @@ public sealed class PostProcessing
                         gameViewMatrix,
                         MainGraphics.ScreenPosition
                     )
-                    .TextureToWorldTransform(out var tileToWorldTransform);
+                    .TextureToWorldTransform(out var screenToWorldTransform);
                 (lightMapTexture, var lightMapPosition) =
                     smoothLightingInstance.GetLightMapTextureAndPosition();
                 lightMapPosition.WorldToTextureTransform(out lightMapTransform);
                 MatrixUtils.Multiply2x2Homogeneous(
-                    ref tileToWorldTransform,
-                    ref lightMapTransform,
+                    in screenToWorldTransform,
+                    in lightMapTransform,
                     out lightMapTransform
                 );
             }
@@ -407,10 +413,32 @@ public sealed class PostProcessing
                 );
                 MainGraphics.RestoreSavedTextures();
             }
+
             gamma = 1f;
 
             (currTarget, nextTarget) = (nextTarget, currTarget);
+        }
 
+        if (doWaterReflection)
+        {
+            waterReflectionInstance.RenderReflections(
+                currTarget,
+                nextTarget,
+                TexturePosition.GetScreenPosition(
+                    currTarget,
+                    Main.GameViewMatrix,
+                    MainGraphics.ScreenPosition
+                ),
+                Main.GameViewMatrix.TransformationMatrix.M22,
+                Main.waterTarget,
+                Main.sceneWaterPos
+            );
+
+            (currTarget, nextTarget) = (nextTarget, currTarget);
+        }
+
+        if (hiDef)
+        {
             if (doBloom)
             {
                 // https://learnopengl.com/Guest-Articles/2022/Phys.-Based-Bloom

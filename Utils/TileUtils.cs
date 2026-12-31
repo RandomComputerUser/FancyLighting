@@ -5,7 +5,7 @@ namespace FancyLighting.Utils;
 internal static class TileUtils
 {
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
-    public static bool IsNonSolid(int x, int y)
+    public static bool IsSolid(int x, int y)
     {
         if (x < 0 || y < 0 || x >= Main.tile.Width || y >= Main.tile.Height)
         {
@@ -19,6 +19,6 @@ internal static class TileUtils
         }
 
         var tileType = tile.TileType;
-        return !Main.tileSolid[tileType];
+        return Main.tileSolid[tileType];
     }
 }

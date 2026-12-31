@@ -110,6 +110,7 @@ The names of the entries are (this list may expand in future versions):
 - `"FancySkyLightBackgroundShadingEnabled"`
 - `"FancySkyLightNormalsShadingEnabled"`
 - `"FancySkyLightObjectShadingEnabled"`
+- `"WaterReflectionsEnabled"`
 - `"SmoothLightingActiveLightMapOverride"`
 - `"AmbientOcclusionActiveRenderState"`
 - `"RenderingOptimizationsEnabled"`

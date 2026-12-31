@@ -100,6 +100,9 @@ public static class DefaultOptions
     public const int BackgroundShadingStrength = 7;
     public const int ObjectShadingStrength = 6;
 
+    // Liquid Rendering
+    public const bool UseWaterReflections = false;
+
     // Miscellaneous Preferences
     public const bool DepthOfField = false;
     public const int DepthOfFieldRadius = 2;

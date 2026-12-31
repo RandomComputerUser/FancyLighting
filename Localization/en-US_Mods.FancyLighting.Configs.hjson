@@ -562,6 +562,7 @@ LightingConfig: {
 		AmbientOcclusion: Ambient Occlusion
 		FancyLightingEngine: Fancy Lighting Engine
 		FancySky: Fancy Sky
+		LiquidRendering: Liquid Rendering
 	}
 
 	# General
@@ -800,6 +801,13 @@ LightingConfig: {
 			{$Snippets.RequireSmoothLighting}
 			{$Snippets.RequireRenderModeHdr}
 			'''
+	}
+
+	# Liquid Rendering
+	
+	UseWaterReflections: {
+		Label: Water Reflections
+		Tooltip: Add surface reflections to water
 	}
 }
 

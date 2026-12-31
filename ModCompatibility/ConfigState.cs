@@ -27,9 +27,10 @@ internal static class ConfigState
         FancySkyLightBackgroundShadingEnabled = 17,
         FancySkyLightNormalsShadingEnabled = 18,
         FancySkyLightObjectShadingEnabled = 19,
-        SmoothLightingActiveLightMapOverride = 20,
-        AmbientOcclusionActiveRenderState = 21,
-        RenderingOptimizationsEnabled = 22,
+        WaterReflectionsEnabled = 20,
+        SmoothLightingActiveLightMapOverride = 21,
+        AmbientOcclusionActiveRenderState = 22,
+        RenderingOptimizationsEnabled = 23,
     }
 
     public const int InvalidValue = -1;
@@ -97,6 +98,7 @@ internal static class ConfigState
             ("FancySkyLightBackgroundShadingEnabled", "bool"),
             ("FancySkyLightNormalsShadingEnabled", "bool"),
             ("FancySkyLightObjectShadingEnabled", "bool"),
+            ("WaterReflectionsEnabled", "bool"),
             ("SmoothLightingActiveLightMapOverride", "SmoothLightingLightMapOverride"),
             ("AmbientOcclusionActiveRenderState", "AmbientOcclusionRenderState"),
             ("RenderingOptimizationsEnabled", "bool"),
@@ -120,7 +122,7 @@ internal static class ConfigState
 
     internal static void Load()
     {
-        ConfigStateInfo = new int[23];
+        ConfigStateInfo = new int[24];
         Array.Fill(ConfigStateInfo, InvalidValue);
     }
 
@@ -257,6 +259,10 @@ internal static class ConfigState
         SetConfigState(
             ConfigStateIndex.FancySkyLightObjectShadingEnabled,
             config.FancySkyLightObjectShadingEnabled()
+        );
+        SetConfigState(
+            ConfigStateIndex.WaterReflectionsEnabled,
+            config.WaterReflectionsEnabled()
         );
         SetConfigState(
             ConfigStateIndex.SmoothLightingActiveLightMapOverride,

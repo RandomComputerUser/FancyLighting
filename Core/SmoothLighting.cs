@@ -867,7 +867,7 @@ public sealed class SmoothLighting
                         ) =>
                             nonSolid
                                 ? otherLightMask is not LightMaskMode.Solid
-                                    || TileUtils.IsNonSolid(otherX, otherY)
+                                    || !TileUtils.IsSolid(otherX, otherY)
                                 : otherLightMask == lightMask;
 
                         var myHeight = height;
@@ -888,7 +888,7 @@ public sealed class SmoothLighting
                                 var mask = myLightMasks[i];
                                 var isSolid = mask is LightMaskMode.Solid;
                                 var isNonSolid =
-                                    isSolid && TileUtils.IsNonSolid(tileX, tileY);
+                                    isSolid && !TileUtils.IsSolid(tileX, tileY);
                                 isSolid &= !isNonSolid;
 
                                 var upperLeftMult =
@@ -1186,7 +1186,7 @@ public sealed class SmoothLighting
             height,
             width,
             TextureUtils.LightMapFormat,
-            2
+            maxExtraPixels: 2
         );
 
         var doOverbright = LightingConfig.Instance.DrawOverbright();
@@ -1721,8 +1721,8 @@ public sealed class SmoothLighting
         var (lightMapTexture, lightMapPosition) = GetLightMapTextureAndPosition();
         lightMapPosition.WorldToTextureTransform(out var lightMapTransform);
         MatrixUtils.Multiply2x2Homogeneous(
-            ref tileToWorldTransform,
-            ref lightMapTransform,
+            in tileToWorldTransform,
+            in lightMapTransform,
             out lightMapTransform
         );
 
@@ -1870,8 +1870,8 @@ public sealed class SmoothLighting
             var (_, lightMapPosition) = GetLightMapTextureAndPosition();
             lightMapPosition.WorldToTextureTransform(out var lightMapTransform);
             MatrixUtils.Multiply2x2Homogeneous(
-                ref tileToWorldTransform,
-                ref lightMapTransform,
+                in tileToWorldTransform,
+                in lightMapTransform,
                 out lightMapTransform
             );
 
@@ -1983,13 +1983,13 @@ public sealed class SmoothLighting
             )
             .WorldToTextureTransform(out var currMatrixTransform);
         MatrixUtils.Multiply2x2Homogeneous(
-            ref tileToWorldTransform,
-            ref prevMatrixTransform,
+            in tileToWorldTransform,
+            in prevMatrixTransform,
             out prevMatrixTransform
         );
         MatrixUtils.Multiply2x2Homogeneous(
-            ref tileToWorldTransform,
-            ref currMatrixTransform,
+            in tileToWorldTransform,
+            in currMatrixTransform,
             out currMatrixTransform
         );
 

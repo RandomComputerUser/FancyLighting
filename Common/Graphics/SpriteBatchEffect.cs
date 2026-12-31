@@ -6,7 +6,17 @@ internal class SpriteBatchEffect(
     EffectFeatures features = EffectFeatures.None
 ) : FancyEffect(effect, techniqueName, features)
 {
-    public SpriteBatchEffect SetSpriteBatchTransform(Matrix transformMatrix)
+    public Matrix MatrixTransform
+    {
+        get => _matrixTransformParameter.GetValueMatrix();
+        set => _matrixTransformParameter.SetValue(value);
+    }
+
+    private readonly EffectParameter _matrixTransformParameter = effect.Parameters[
+        "MatrixTransform"
+    ];
+
+    public SpriteBatchEffect SetSpriteBatchTransform(in Matrix transformMatrix)
     {
         // Code adapted from SpriteBatch code
 
@@ -24,7 +34,8 @@ internal class SpriteBatchEffect(
         dstMatrix.M32 = (tfHeight * transformMatrix.M32) + transformMatrix.M34;
         dstMatrix.M42 = (tfHeight * transformMatrix.M42) + transformMatrix.M44;
 
-        return SetParameter("MatrixTransform", dstMatrix);
+        MatrixTransform = dstMatrix;
+        return this;
     }
 
     public new SpriteBatchEffect SetParameter(string parameterName, int value)

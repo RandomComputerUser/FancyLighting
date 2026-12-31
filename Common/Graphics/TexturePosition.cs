@@ -17,10 +17,29 @@ internal record struct TexturePosition(
         Vector2 screenPosition
     )
     {
-        var viewport = new Viewport(0, 0, screenTarget.Width, screenTarget.Height);
-        gameViewMatrix.SetViewportOverride(viewport);
+        var viewport = Main.graphics.GraphicsDevice.Viewport;
+        var overrideViewport =
+            screenTarget.Width != viewport.Width
+            || screenTarget.Height != viewport.Height;
+        if (overrideViewport)
+        {
+            viewport = new Viewport(0, 0, screenTarget.Width, screenTarget.Height);
+            gameViewMatrix.SetViewportOverride(viewport);
+        }
+        else
+        {
+            gameViewMatrix.ClearViewportOverride();
+        }
+
+        SpriteViewMatrixAccessors.Rebuild(gameViewMatrix);
         var transform = gameViewMatrix.TransformationMatrix;
-        gameViewMatrix.ClearViewportOverride();
+
+        if (overrideViewport)
+        {
+            gameViewMatrix.ClearViewportOverride();
+            SpriteViewMatrixAccessors.Rebuild(gameViewMatrix);
+        }
+
         MatrixUtils.Invert2x2Homogeneous(ref transform);
         return new(
             new Vector2(transform.M41, transform.M42) + screenPosition,

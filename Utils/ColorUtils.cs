@@ -81,6 +81,15 @@ internal static class ColorUtils
     }
 
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
+    public static void Assign(ref Rg32 color, int x, int y)
+    {
+        var red = Math.Clamp(x, 0, (int)ushort.MaxValue);
+        var green = Math.Clamp(y, 0, (int)ushort.MaxValue);
+
+        color.PackedValue = (uint)red | ((uint)green << 16);
+    }
+
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public static float GammaToLinear(float x) => MathF.Pow(Math.Max(x, 0f), _gamma);
 
     [MethodImpl(MethodImplOptions.AggressiveInlining)]

@@ -11,6 +11,7 @@ using MonoMod.Cil;
 using MonoMod.RuntimeDetour;
 using Terraria.GameContent.Drawing;
 using Terraria.GameContent.Events;
+using Terraria.GameContent.Liquid;
 using Terraria.Graphics;
 using Terraria.Graphics.Effects;
 using Terraria.Graphics.Light;
@@ -38,6 +39,7 @@ public sealed class FancyLightingMod : Mod
     private PostProcessing _postProcessingInstance;
     private FancySkyColors _fancySkyColorsInstance;
     private FancySkyRendering _fancySkyRenderingInstance;
+    private WaterReflection _waterReflectionInstance;
 
     private BlurRenderer _blurRenderer;
 
@@ -176,6 +178,7 @@ public sealed class FancyLightingMod : Mod
         _postProcessingInstance = new();
         _fancySkyColorsInstance = new();
         _fancySkyRenderingInstance = new();
+        _waterReflectionInstance = new();
         FancySkyClouds.Load();
         FancySkyBackgrounds.Load();
 
@@ -212,6 +215,7 @@ public sealed class FancyLightingMod : Mod
 
             _blurRenderer?.Dispose();
 
+            _waterReflectionInstance?.Unload();
             FancySkyBackgrounds.Unload();
             FancySkyClouds.Unload();
             FancySkyLighting.Unload();
@@ -414,7 +418,7 @@ public sealed class FancyLightingMod : Mod
         On_Main.DoLightTiles += _Main_DoLightTiles;
         On_Main.DrawUnderworldBackground += _Main_DrawUnderworldBackground;
 
-        // Smooth Lighting and Ambient Occlusion
+        // Smooth Lighting, Ambient Occlusion, and Liquid Rendering
         On_TileDrawing.PostDrawTiles += _TileDrawing_PostDrawTiles;
         On_Main.RenderBackground += _Main_RenderBackground;
         On_Main.DrawBackground += _Main_DrawBackground;
@@ -1051,8 +1055,6 @@ public sealed class FancyLightingMod : Mod
 
     private void _Main_DoDraw(On_Main.orig_DoDraw orig, Main self, GameTime gameTime)
     {
-        PerformanceTracker.StopTiming("Delta Time");
-        PerformanceTracker.StartTiming("Delta Time");
         PerformanceTracker.DisplayStatistics(false);
 
         SpriteBatchEffectLoader.Reset();
@@ -1154,7 +1156,8 @@ public sealed class FancyLightingMod : Mod
                     ref MainGraphics.ScreenTarget,
                     ref MainGraphics.ScreenTargetSwap,
                     backgroundTarget,
-                    _smoothLightingInstance
+                    _smoothLightingInstance,
+                    _waterReflectionInstance
                 );
 
                 screenTarget1 = MainGraphics.ScreenTarget;
@@ -1175,7 +1178,8 @@ public sealed class FancyLightingMod : Mod
                     ref screenTarget1,
                     ref screenTarget2,
                     backgroundTarget,
-                    _smoothLightingInstance
+                    _smoothLightingInstance,
+                    _waterReflectionInstance
                 );
             }
         }
@@ -1698,15 +1702,32 @@ public sealed class FancyLightingMod : Mod
         )
         {
             orig(self);
+        }
+        else
+        {
+            DoSmoothLighting(
+                () => orig(self),
+                ref Main.waterTarget,
+                background: false,
+                disableNormalMaps: true
+            );
+        }
+
+        if (!LightingConfig.Instance.WaterReflectionsEnabled())
+        {
             return;
         }
 
-        DoSmoothLighting(
-            () => orig(self),
-            ref Main.waterTarget,
-            background: false,
-            disableNormalMaps: true
-        );
+        PerformanceTracker.StartTiming("Water Reflections (Depth Texture)");
+        try
+        {
+            _waterReflectionInstance.GenerateDepth(LiquidRenderer.Instance);
+        }
+        catch (IndexOutOfRangeException)
+        {
+            // depth is invalid
+        }
+        PerformanceTracker.StopTiming("Water Reflections (Depth Texture)");
     }
 
     private static void _Main_RenderBlack(On_Main.orig_RenderBlack orig, Main self)
