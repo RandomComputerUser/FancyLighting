@@ -81,26 +81,26 @@ DepthInfo GetDepthInfo(float2 depthTexCoord)
         {
             result.Depth = left.x;
             result.Ceiling = left.y;
-            result.Mult = 1.0 - Linearstep(0.0, 0.5, fracY);
+            result.Mult = 1.0 - smoothstep(0.0, 0.5, fracY);
         }
         else if (fracY > 0.5)
         {
             result.Depth = right.x;
             result.Ceiling = right.y;
-            result.Mult = Linearstep(0.5, 1.0, fracY);
+            result.Mult = smoothstep(0.5, 1.0, fracY);
         }
     }
     else if (left.x > ZERO_DEPTH)
     {
         result.Depth = left.x;
         result.Ceiling = left.y;
-        result.Mult = 1.0 - Linearstep(0.0, 1.0, fracY);
+        result.Mult = 1.0 - smoothstep(0.0, 1.0, fracY);
     }
     else if (right.x > ZERO_DEPTH)
     {
         result.Depth = right.x;
         result.Ceiling = right.y;
-        result.Mult = Linearstep(0.0, 1.0, fracY);
+        result.Mult = smoothstep(0.0, 1.0, fracY);
     }
     
     result.Depth = DEPTH_MULT * result.Depth + DEPTH_BASE;
