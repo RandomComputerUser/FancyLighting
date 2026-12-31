@@ -39,4 +39,16 @@ internal static class TileUtils
             || wall is WallID.Cloud or WallID.SnowFall
             || (tile.IsWallInvisible && !showInvisibleWalls);
     }
+
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
+    public static bool HasWater(int x, int y)
+    {
+        if (x < 0 || y < 0 || x >= Main.tile.Width || y >= Main.tile.Height)
+        {
+            return true;
+        }
+
+        var tile = Main.tile[x, y];
+        return tile is { LiquidAmount: > 0, LiquidType: LiquidID.Water };
+    }
 }

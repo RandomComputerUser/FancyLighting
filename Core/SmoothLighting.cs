@@ -376,6 +376,7 @@ public sealed class SmoothLighting
         var doGrayscale = PreferencesConfig.Instance.UseGrayscaleLighting;
         var doToneMap = LightingConfig.Instance.UseLightMapToneMapping();
         var colorProcessingNeeded = doToneMap || doGrayscale;
+        var waterNeeded = LightingConfig.Instance.WaterReflectionsEnabled();
 
         if (hiDef && !LightingConfig.Instance.FancyLightingEngineEnabled())
         {
@@ -581,33 +582,73 @@ public sealed class SmoothLighting
         var low = (0.999f / 255f) / Lighting.GlobalBrightness;
         if (TileLightModifiers is null)
         {
-            Parallel.For(
-                0,
-                width,
-                SettingsSystem._parallelOptions,
-                (x) =>
-                {
-                    var lights = _lights;
-                    var hasLight = _hasLight;
-                    var myLow = low;
-
-                    var i = height * x;
-                    var end = i + height;
-                    while (i < end)
+            if (waterNeeded)
+            {
+                Parallel.For(
+                    0,
+                    width,
+                    SettingsSystem._parallelOptions,
+                    (x) =>
                     {
-                        try
+                        var lights = _lights;
+                        var hasLight = _hasLight;
+                        var myLow = low;
+
+                        var tileX = lightMapTileArea.X + x;
+                        var tileY = lightMapTileArea.Y;
+                        var i = height * x;
+                        var end = i + height;
+                        for (; i < end; ++i, ++tileY)
                         {
-                            ref var color = ref lights[i];
-                            hasLight[i++] =
-                                color.X >= myLow || color.Y >= myLow || color.Z >= myLow;
-                        }
-                        catch (IndexOutOfRangeException)
-                        {
-                            break;
+                            try
+                            {
+                                ref var color = ref lights[i];
+                                hasLight[i] =
+                                    color.X >= myLow
+                                    || color.Y >= myLow
+                                    || color.Z >= myLow
+                                    || TileUtils.HasWater(tileX, tileY);
+                            }
+                            catch (IndexOutOfRangeException)
+                            {
+                                break;
+                            }
                         }
                     }
-                }
-            );
+                );
+            }
+            else
+            {
+                Parallel.For(
+                    0,
+                    width,
+                    SettingsSystem._parallelOptions,
+                    (x) =>
+                    {
+                        var lights = _lights;
+                        var hasLight = _hasLight;
+                        var myLow = low;
+
+                        var i = height * x;
+                        var end = i + height;
+                        for (; i < end; ++i)
+                        {
+                            try
+                            {
+                                ref var color = ref lights[i];
+                                hasLight[i] =
+                                    color.X >= myLow
+                                    || color.Y >= myLow
+                                    || color.Z >= myLow;
+                            }
+                            catch (IndexOutOfRangeException)
+                            {
+                                break;
+                            }
+                        }
+                    }
+                );
+            }
         }
         else
         {
@@ -635,8 +676,18 @@ public sealed class SmoothLighting
                         {
                             var tile = Main.tile[tileX, tileY];
                             if (
-                                tile.HasTile
-                                && TileLightModifiers[tile.TileType] is not null
+                                (
+                                    tile.HasTile
+                                    && TileLightModifiers[tile.TileType] is not null
+                                )
+                                || (
+                                    waterNeeded
+                                    && tile
+                                        is {
+                                            LiquidAmount: > 0,
+                                            LiquidType: LiquidID.Water
+                                        }
+                                )
                             )
                             {
                                 _hasLight[i] = true;
