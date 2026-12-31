@@ -24,7 +24,6 @@ View the [Mod.Call() API documentation](ModCallAPI.md) for mod developers.
 - Tweaked cloud shading
 - Increased the default cloud shading strength from 5 to 6
 - Tweaked Fancy Atmosphere
-- Slightly decreased the brightness of the sun when using Fancy Atmosphere and full HDR rendering
 - Made sunlight/moonlight slightly bluer when it is raining heavily and Fancy Sky Light Colors is enabled
 - Fixed a bug with tile entity smooth lighting that caused relics to appear too bright
 - Tweaked tile smooth lighting glow rendering to be slightly more accurate

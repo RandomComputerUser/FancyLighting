@@ -128,7 +128,7 @@ internal sealed class ObjectShading
         _blurRenderer.Blur(
             _luminanceTarget,
             _luminanceTarget,
-            5,
+            4,
             format: format,
             samplerState: samplerState,
             redOnly: true,
