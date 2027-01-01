@@ -22,7 +22,7 @@ internal sealed class SettingsSystem : ModSystem
 
     internal static bool _doDrawILHookFailed;
 
-    private bool _prevNeedsPostProcessing;
+    private bool _prevNeedsCapture;
     private bool _prevSmoothLightingDisabled;
     private bool _changedConfig;
 
@@ -101,18 +101,16 @@ internal sealed class SettingsSystem : ModSystem
         ColorUtils._reciprocalGamma = 1f / ColorUtils._gamma;
         PerformanceTracker.Enabled = DeveloperConfig.Instance.MonitorPerformance;
 
-        var needsPostProcessing =
-            NeedsPostProcessing(Main.gameMenu, cameraModeOverride: true)
-            || (Main.gameMenu ? NeedsMainMenuCapture() : NeedsCapture());
-        if (needsPostProcessing && !_prevNeedsPostProcessing)
+        var needsCapture = Main.gameMenu ? NeedsMainMenuCapture() : NeedsCapture();
+        if (needsCapture && !_prevNeedsCapture)
         {
             Filters.Scene.OnPostDraw += DoNothing;
-            _prevNeedsPostProcessing = true;
+            _prevNeedsCapture = true;
         }
-        else if (!needsPostProcessing && _prevNeedsPostProcessing)
+        else if (!needsCapture && _prevNeedsCapture)
         {
             Filters.Scene.OnPostDraw -= DoNothing;
-            _prevNeedsPostProcessing = false;
+            _prevNeedsCapture = false;
         }
 
         if (startup)
@@ -195,7 +193,8 @@ internal sealed class SettingsSystem : ModSystem
         );
 
     private static bool NeedsCapture() =>
-        (
+        NeedsPostProcessing(Main.gameMenu, cameraModeOverride: true)
+        || (
             LightingConfig.Instance.SmoothLightingEnabled()
             && (
                 (
@@ -210,7 +209,7 @@ internal sealed class SettingsSystem : ModSystem
 
     internal static bool NeedsMainMenuCapture() =>
         (
-            NeedsPostProcessing(mainMenu: true)
+            NeedsPostProcessing(mainMenu: true, cameraModeOverride: true)
             || LightingConfig.Instance.FancySkyLightCloudShadingEnabled()
             || LightingConfig.Instance.FancySkyLightBackgroundShadingEnabled()
             || PreferencesConfig.Instance.DepthOfFieldEnabled()
