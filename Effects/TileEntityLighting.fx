@@ -116,7 +116,7 @@ float SampleForNormal(float2 tileCoord, float fallback)
     return color.a < 1 ? fallback : saturate(Luma(color.rgb));
 }
 
-float3 NormalsSurfaceGradientAndMult(float2 tileCoord, float2 diff, float4 tileColor)
+float2 NormalsSurfaceGradient(float2 tileCoord, float2 diff, float4 tileColor)
 {
     float luma = saturate(Luma(tileColor.rgb));
     
@@ -139,10 +139,7 @@ float3 NormalsSurfaceGradientAndMult(float2 tileCoord, float2 diff, float4 tileC
         max(max(leftLuma, rightLuma), max(upLuma, downLuma))
     );
     float mult = 1 - maxLuma;
-    return float3(
-        mult * Gradient(horizontalColorDiff, verticalColorDiff),
-        tileColor.a < 1.0 ? 0.0 : 1.0
-    );
+    return mult * Gradient(horizontalColorDiff, verticalColorDiff);
 }
 
 float2 NormalsLightGradient(float luma)
@@ -163,10 +160,7 @@ float NormalsMultiplier(float2 tileCoord, float4 tileColor, float3 lightColor)
     SamplingTransform samplingTransform = CalculateSamplingTransform(tileCoord);
     float2 diff = samplingTransform.TexelSize * NormalMapResolution;
     
-    float3 surfaceGradientAndMult = NormalsSurfaceGradientAndMult(
-        tileCoord, diff, tileColor
-    );
-    float2 surfaceGradient = surfaceGradientAndMult.xy;
+    float2 surfaceGradient = NormalsSurfaceGradient(tileCoord, diff, tileColor);
     float surfaceGradientLength = length(surfaceGradient);
     
     float luma = NormalMapLumaMult * Luma(lightColor);
@@ -175,7 +169,7 @@ float NormalsMultiplier(float2 tileCoord, float4 tileColor, float3 lightColor)
     lightGradient = mul(lightGradient, samplingTransform.RotationMatrix);
     float lightGradientLength = length(lightGradient);
     
-    if (luma <= 0 || surfaceGradientLength == 0 || lightGradientLength == 0)
+    if (tileColor.a < 1.0 || luma <= 0.0 || surfaceGradientLength == 0.0 || lightGradientLength == 0.0)
     {
         return 1.0;
     }
@@ -185,7 +179,6 @@ float NormalsMultiplier(float2 tileCoord, float4 tileColor, float3 lightColor)
         surfaceGradient / surfaceGradientLength,
         saturate(20.0 * surfaceGradientLength)
     );
-    surfaceGradient *= surfaceGradientAndMult.z;
     lightGradient /= lightGradientLength;
     
     float lightMult = 1.0 + clamp(
@@ -205,10 +198,7 @@ float NormalsMultiplierFancySky(float2 tileCoord, float4 tileColor, float4 light
     SamplingTransform samplingTransform = CalculateSamplingTransform(tileCoord);
     float2 diff = samplingTransform.TexelSize * NormalMapResolution;
     
-    float3 surfaceGradientAndMult = NormalsSurfaceGradientAndMult(
-        tileCoord, diff, tileColor
-    );
-    float2 surfaceGradient = surfaceGradientAndMult.xy;
+    float2 surfaceGradient = NormalsSurfaceGradient(tileCoord, diff, tileColor);
     float surfaceGradientLength = length(surfaceGradient);
     
     float luma = NormalMapLumaMult * Luma(lightColor.rgb);
@@ -219,7 +209,7 @@ float NormalsMultiplierFancySky(float2 tileCoord, float4 tileColor, float4 light
     lightGradient = mul(lightGradient, samplingTransform.RotationMatrix);
     float lightGradientLength = length(lightGradient);
     
-    if (luma <= 0 || surfaceGradientLength == 0 || lightGradientLength == 0)
+    if (tileColor.a < 1.0 || luma <= 0.0 || surfaceGradientLength == 0.0 || lightGradientLength == 0.0)
     {
         return 1.0;
     }
@@ -229,7 +219,6 @@ float NormalsMultiplierFancySky(float2 tileCoord, float4 tileColor, float4 light
         surfaceGradient / surfaceGradientLength,
         saturate(20.0 * surfaceGradientLength)
     );
-    surfaceGradient *= surfaceGradientAndMult.z;
     lightGradient /= lightGradientLength;
     
     float lightMult = 1.0 + clamp(

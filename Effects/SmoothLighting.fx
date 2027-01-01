@@ -80,15 +80,11 @@ float AmbientOcclusionHiDef(float2 tileCoord, float4 tileColor)
 }
 
 // Not technically correct because it ignores gamma, but cheap and decent quality
-float4 Dithered(float2 position, float4 color)
+float DitherNoise(float2 position)
 {
-    float noise
-        = (1.0 / 256) * tex2D(DitherSampler, (1.0 / DITHER_TEXTURE_SIZE) * position).r
+    return
+        (1.0 / 256) * tex2D(DitherSampler, (1.0 / DITHER_TEXTURE_SIZE) * position).r
         - 0.5 / 255;
-    
-    color.rgb += noise;
-    
-    return color;
 }
 
 float2 Gradient(
@@ -103,11 +99,11 @@ float2 Gradient(
 
 float SampleForNormal(float2 tileCoord, float fallback)
 {
-    float4 color = tex2D(TileSampler, tileCoord);
+    float4 color = tex2Dlod(TileSampler, float4(tileCoord, 0, 0));
     return color.a < 1 ? fallback : saturate(Luma(color.rgb));
 }
 
-float3 NormalsSurfaceGradientAndMult(float2 tileCoord, float4 tileColor)
+float2 NormalsSurfaceGradient(float2 tileCoord, float4 tileColor)
 {
     float luma = saturate(Luma(tileColor.rgb));
     
@@ -130,10 +126,7 @@ float3 NormalsSurfaceGradientAndMult(float2 tileCoord, float4 tileColor)
         max(max(leftLuma, rightLuma), max(upLuma, downLuma))
     );
     float mult = 1 - maxLuma;
-    return float3(
-        mult * Gradient(horizontalColorDiff, verticalColorDiff),
-        tileColor.a < 1.0 ? 0.0 : 1.0
-    );
+    return mult * Gradient(horizontalColorDiff, verticalColorDiff);
 }
 
 float2 NormalsLightGradient(float luma)
@@ -151,16 +144,21 @@ float4 NormalsLightGradientFancySky(float luma, float alpha)
 
 float NormalsMultiplier(float2 tileCoord, float4 tileColor, float3 lightColor)
 {
-    float3 surfaceGradientAndMult = NormalsSurfaceGradientAndMult(tileCoord, tileColor);
-    float2 surfaceGradient = surfaceGradientAndMult.xy;
-    float surfaceGradientLength = length(surfaceGradient);
-    
     float luma = NormalMapLumaMult * Luma(lightColor);
     float2 lightGradient = NormalsLightGradient(luma);
     lightGradient /= (luma + 0.05);
     float lightGradientLength = length(lightGradient);
     
-    if (luma <= 0 || surfaceGradientLength == 0 || lightGradientLength == 0)
+    [branch]
+    if (tileColor.a < 1.0 || luma <= 0.0 || lightGradientLength == 0.0)
+    {
+        return 1.0;
+    }
+
+    float2 surfaceGradient = NormalsSurfaceGradient(tileCoord, tileColor);
+    float surfaceGradientLength = length(surfaceGradient);
+    
+    if (surfaceGradientLength == 0.0)
     {
         return 1.0;
     }
@@ -170,7 +168,6 @@ float NormalsMultiplier(float2 tileCoord, float4 tileColor, float3 lightColor)
         surfaceGradient / surfaceGradientLength,
         saturate(20.0 * surfaceGradientLength)
     );
-    surfaceGradient *= surfaceGradientAndMult.z;
     lightGradient /= lightGradientLength;
     
     float lightMult = 1.0 + clamp(
@@ -187,10 +184,6 @@ float NormalsMultiplier(float2 tileCoord, float4 tileColor, float3 lightColor)
 
 float NormalsMultiplierFancySky(float2 tileCoord, float4 tileColor, float4 lightColor)
 {
-    float3 surfaceGradientAndMult = NormalsSurfaceGradientAndMult(tileCoord, tileColor);
-    float2 surfaceGradient = surfaceGradientAndMult.xy;
-    float surfaceGradientLength = length(surfaceGradient);
-    
     float luma = NormalMapLumaMult * Luma(lightColor.rgb);
     float4 lightAndSkyLightGradient = NormalsLightGradientFancySky(luma, lightColor.a);
     lightAndSkyLightGradient.xy /= (luma + 0.05);
@@ -198,7 +191,16 @@ float NormalsMultiplierFancySky(float2 tileCoord, float4 tileColor, float4 light
     float2 lightGradient = lightAndSkyLightGradient.xy + lightAndSkyLightGradient.zw;
     float lightGradientLength = length(lightGradient);
     
-    if (luma <= 0 || surfaceGradientLength == 0 || lightGradientLength == 0)
+    [branch]
+    if (tileColor.a < 1.0 || luma <= 0.0 || lightGradientLength == 0.0)
+    {
+        return 1.0;
+    }
+    
+    float2 surfaceGradient = NormalsSurfaceGradient(tileCoord, tileColor);
+    float surfaceGradientLength = length(surfaceGradient);
+    
+    if (surfaceGradientLength == 0)
     {
         return 1.0;
     }
@@ -208,7 +210,6 @@ float NormalsMultiplierFancySky(float2 tileCoord, float4 tileColor, float4 light
         surfaceGradient / surfaceGradientLength,
         saturate(20.0 * surfaceGradientLength)
     );
-    surfaceGradient *= surfaceGradientAndMult.z;
     lightGradient /= lightGradientLength;
     
     float lightMult = 1.0 + clamp(
@@ -220,29 +221,6 @@ float NormalsMultiplierFancySky(float2 tileCoord, float4 tileColor, float4 light
         1.0,
         lightMult,
         sqrt(surfaceGradientLength) * Square(1 - 1.0 / (16.0 * lightGradientLength + 1))
-    );
-}
-
-float4 Glow(float2 tileCoord, float4 smoothColor, float3 tileColor, float3 lightColor)
-{
-    float3 faintGlow = tex2D(GlowSampler, tileCoord).rgb;
-    float3 level = saturate((255.0 / 254) * lightColor - (1.0 / 254));
-    float3 glow = lerp(faintGlow, tileColor, level);
-    
-    return float4(
-        lerp(smoothColor.rgb, glow, step(2.5 / 255, faintGlow)),
-        smoothColor.a
-    );
-}
-
-float4 EnhancedGlow(float2 tileCoord, float4 smoothColor)
-{
-    float3 selector = tex2D(GlowSampler, tileCoord).rgb;
-    float3 glow = tex2D(LightedGlowSampler, tileCoord).rgb;
-    
-    return float4(
-        lerp(smoothColor.rgb, glow, step(2.5 / 255, selector)),
-        smoothColor.a
     );
 }
 
@@ -278,18 +256,6 @@ float4 SmoothLighting(
         }
     }
     
-    if (normals)
-    {
-        if (fancySky)
-        {
-            lightColorMult *= NormalsMultiplierFancySky(tileCoord, tileColor, lightColor);
-        }
-        else
-        {
-            lightColorMult *= NormalsMultiplier(tileCoord, tileColor, lightColor.rgb);
-        }
-    }
-    
     float4 color = float4(lightColorMult * saturate(lightColor.rgb), 1);
     
     if (lightOnly)
@@ -304,18 +270,46 @@ float4 SmoothLighting(
         color *= tileColor;
     }
     
-    if (dithered)
+    float3 faintGlow;
+    float3 glow;
+    if (!lightOnly)
     {
-        color = Dithered(position.xy, color);
+        faintGlow = tex2D(GlowSampler, tileCoord).rgb;
+        glow = enhancedGlow
+            ? tex2D(LightedGlowSampler, tileCoord).rgb
+            : lerp(
+                faintGlow,
+                tileColor, 
+                saturate((255.0 / 254) * lightColor - (1.0 / 254))
+            );
     }
     
-    if (enhancedGlow)
+    float ditherNoise;
+    if (dithered)
     {
-        color = EnhancedGlow(tileCoord, color);
+        ditherNoise = DitherNoise(position.xy);
     }
-    else if (!lightOnly)
+    
+    if (normals)
     {
-        color = Glow(tileCoord, color, tileColor.rgb, lightColor.rgb);
+        if (fancySky)
+        {
+            color.rgb *= NormalsMultiplierFancySky(tileCoord, tileColor, lightColor);
+        }
+        else
+        {
+            color.rgb *= NormalsMultiplier(tileCoord, tileColor, lightColor.rgb);
+        }
+    }
+    
+    if (dithered)
+    {
+        color.rgb = saturate(color.rgb + ditherNoise);
+    }
+    
+    if (!lightOnly)
+    {
+        color.rgb = lerp(color.rgb, glow, step(2.5 / 255, faintGlow));
     }
     
     return color;
@@ -681,7 +675,8 @@ float4 LightColorDithered_PS(LightMapOnlyPixelShaderInput input) : COLOR0
 {
     float4 lightColor = tex2D(TextureSampler, input.LightTexCoord);
 
-    return Dithered(input.Position.xy, saturate(lightColor));
+    lightColor.rgb += DitherNoise(input.Position.xy);
+    return saturate(lightColor);
 }
 
 float4 InverseOverbrightMax_PS(PixelShaderInput input) : COLOR0
