@@ -9,15 +9,12 @@ public static class FancySkyBackgrounds
 {
     private static Effect _prevCustomEffect;
 
-    private static Texture2D _blackPixel;
-
     private static FullscreenEffect _paddingEffect;
     private static SpriteBatchEffect _backgroundShadingEffect;
 
     private static ObjectShading _objectShading;
 
     private static Dictionary<Texture2D, Texture2D> _backgroundGradientTextures;
-    private static List<Texture2D> _gradientsTextureRequestQueue = new();
     private static bool _useBackgroundShading;
     private static bool _overrideBackgroundTextures;
 
@@ -34,13 +31,6 @@ public static class FancySkyBackgrounds
 
     internal static void Load()
     {
-        _blackPixel = ModContent
-            .Request<Texture2D>(
-                "FancyLighting/Effects/BlackPixel",
-                AssetRequestMode.ImmediateLoad
-            )
-            .Value;
-
         var effect = EffectLoader.Load("BackgroundShading");
         _paddingEffect = new(effect, "Padding");
         _backgroundShadingEffect = new(effect, "BackgroundShading");
@@ -59,7 +49,6 @@ public static class FancySkyBackgrounds
         Dispose();
 
         _prevCustomEffect = null;
-        _blackPixel = null;
         _paddingEffect = null;
         _backgroundShadingEffect = null;
 
@@ -72,8 +61,6 @@ public static class FancySkyBackgrounds
         _overrideBackgroundTextures = false;
 
         _objectShading?.Dispose();
-
-        _gradientsTextureRequestQueue = null;
 
         if (_backgroundGradientTextures is null)
         {
@@ -409,7 +396,6 @@ public static class FancySkyBackgrounds
         }
 
         _backgroundGradientTextures ??= new(ReferenceEqualityComparer.Instance);
-        _gradientsTextureRequestQueue ??= new();
 
         var gamma = PostProcessing.ContentGamma();
 
@@ -446,42 +432,7 @@ public static class FancySkyBackgrounds
             _overrideBackgroundTextures = false;
         }
 
-        if (_gradientsTextureRequestQueue.Count == 0)
-        {
-            return;
-        }
-
-        var sbParams = Main.spriteBatch.GetParameters();
-        Main.spriteBatch.End();
-
-        foreach (var backgroundTexture in _gradientsTextureRequestQueue)
-        {
-            if (
-                _backgroundGradientTextures.TryGetValue(
-                    backgroundTexture,
-                    out var existingGradientsTexture
-                ) && TextureUtils.IsValidTexture(existingGradientsTexture)
-            )
-            {
-                continue;
-            }
-
-            _backgroundGradientTextures[backgroundTexture] = GenerateBackgroundGradients(
-                backgroundTexture
-            );
-        }
-
-        _gradientsTextureRequestQueue.Clear();
         _objectShading?.Dispose();
-
-        Blitter.BlitOrSwap(
-            ref MainGraphics.ScreenTarget,
-            ref MainGraphics.ScreenTargetSwap
-        );
-        MainGraphics.AssignScreenTargets();
-        Blitter.Blit(MainGraphics.ScreenTargetSwap, MainGraphics.ScreenTarget);
-
-        Main.spriteBatch.Begin(sbParams);
     }
 
     private delegate void orig_SpriteBatch_DrawPrimitives(
@@ -521,8 +472,40 @@ public static class FancySkyBackgrounds
 
         if (!foundGradients)
         {
-            _gradientsTextureRequestQueue.Add(backgroundTexture);
-            gradientsTexture = _blackPixel;
+            var device = self.GraphicsDevice;
+
+            var blendState = device.BlendState;
+            var samplerState = device.SamplerStates[0];
+            var depthStencilState = device.DepthStencilState;
+            var rasterizerState = device.RasterizerState;
+
+            var vertexBuffer = device.GetVertexBuffers()[0].VertexBuffer;
+            var indexBuffer = device.Indices;
+
+            try
+            {
+                gradientsTexture = GenerateBackgroundGradients(backgroundTexture);
+                _backgroundGradientTextures[backgroundTexture] = gradientsTexture;
+
+                Blitter.BlitOrSwap(
+                    ref MainGraphics.ScreenTarget,
+                    ref MainGraphics.ScreenTargetSwap
+                );
+                MainGraphics.AssignScreenTargets();
+                Blitter.Blit(MainGraphics.ScreenTargetSwap, MainGraphics.ScreenTarget);
+            }
+            finally
+            {
+                device.BlendState = blendState;
+                device.SamplerStates[0] = samplerState;
+                device.DepthStencilState = depthStencilState;
+                device.RasterizerState = rasterizerState;
+
+                _backgroundShadingEffect.ApplyTechnique();
+
+                device.SetVertexBuffer(vertexBuffer);
+                device.Indices = indexBuffer;
+            }
         }
 
         MainGraphics.ResetSavedTextures();
