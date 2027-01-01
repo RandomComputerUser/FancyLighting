@@ -183,6 +183,7 @@ internal sealed class SettingsSystem : ModSystem
             )
             && (!mainMenu || unloadCheck)
         )
+        || LightingConfig.Instance.HiDefFeaturesEnabled()
         || (
             unloadCheck
                 ? LightingConfig.Instance.UseWaterReflections
