@@ -668,17 +668,19 @@ float4 LightColor_PS(LightMapOnlyPixelShaderInput input) : COLOR0
 {
     float4 lightColor = tex2D(TextureSampler, input.LightTexCoord);
     
+    lightColor = saturate(lightColor);
     lightColor.rgb *= Brightness;
-    return saturate(lightColor);
+    return lightColor;
 }
 
 float4 LightColorDithered_PS(LightMapOnlyPixelShaderInput input) : COLOR0
 {
     float4 lightColor = tex2D(TextureSampler, input.LightTexCoord);
 
+    lightColor = saturate(lightColor);
     lightColor.rgb *= Brightness;
-    lightColor.rgb += DitherNoise(input.Position.xy);
-    return saturate(lightColor);
+    lightColor.rgb = saturate(lightColor.rgb + DitherNoise(input.Position.xy));
+    return lightColor;
 }
 
 float4 InverseOverbrightMax_PS(PixelShaderInput input) : COLOR0
