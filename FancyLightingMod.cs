@@ -434,6 +434,9 @@ public sealed class FancyLightingMod : Mod
         On_Main.RenderWalls += _Main_RenderWalls;
         On_Main.DrawWalls += _Main_DrawWalls;
 
+        // Fix wall drawing bounds
+        IL_WallDrawing.DrawWalls += IL_WallDrawing_DrawWalls;
+
         // Lighting engine hooks
         On_TileLightScanner.ExportTo += _TileLightScanner_ExportTo;
         On_LightingEngine.ProcessBlur += _LightingEngine_ProcessBlur;
@@ -2335,6 +2338,84 @@ public sealed class FancyLightingMod : Mod
             MainGraphics.ScreenTargetSwap,
             MainGraphics.ScreenTarget
         );
+    }
+
+    private static void IL_WallDrawing_DrawWalls(ILContext context)
+    {
+        try
+        {
+            var cursor = new ILCursor(context);
+
+            var getScreenOverdrawOffsetMethod = typeof(Main)
+                .GetMethod(
+                    nameof(Main.GetScreenOverdrawOffset),
+                    BindingFlags.Public | BindingFlags.Static
+                )
+                .AssertNotNull();
+            var pointXField = typeof(Point)
+                .GetField(nameof(Point.X), BindingFlags.Public | BindingFlags.Instance)
+                .AssertNotNull();
+            var pointYField = typeof(Point)
+                .GetField(nameof(Point.Y), BindingFlags.Public | BindingFlags.Instance)
+                .AssertNotNull();
+
+            const int ScreenOverdrawOffsetIndex = 24;
+
+            cursor.GotoNext(instruction => instruction.MatchStloc(19));
+            cursor.Emit(OpCodes.Call, getScreenOverdrawOffsetMethod);
+            cursor.Emit(OpCodes.Stloc, ScreenOverdrawOffsetIndex);
+            cursor.Emit(OpCodes.Ldloc, ScreenOverdrawOffsetIndex);
+            cursor.Emit(OpCodes.Ldfld, pointXField);
+            cursor.Emit(OpCodes.Sub);
+            cursor.GotoNext(instruction => instruction.MatchStloc(20));
+            cursor.Emit(OpCodes.Ldloc, ScreenOverdrawOffsetIndex);
+            cursor.Emit(OpCodes.Ldfld, pointYField);
+            cursor.Emit(OpCodes.Sub);
+
+            cursor.GotoNext(
+                instruction => instruction.MatchCall(getScreenOverdrawOffsetMethod),
+                instruction => instruction.MatchStloc(ScreenOverdrawOffsetIndex)
+            );
+            cursor.Remove();
+            cursor.Remove();
+
+            cursor.GotoNext(
+                instruction => instruction.MatchLdloc(ScreenOverdrawOffsetIndex),
+                instruction => instruction.MatchLdfld(pointXField),
+                instruction => instruction.OpCode == OpCodes.Add
+            );
+            cursor.Remove();
+            cursor.Remove();
+            cursor.Remove();
+            cursor.GotoNext(
+                instruction => instruction.MatchLdloc(ScreenOverdrawOffsetIndex),
+                instruction => instruction.MatchLdfld(pointYField),
+                instruction => instruction.OpCode == OpCodes.Add
+            );
+            cursor.Remove();
+            cursor.Remove();
+            cursor.Remove();
+            cursor.GotoNext(
+                instruction => instruction.MatchLdloc(ScreenOverdrawOffsetIndex),
+                instruction => instruction.MatchLdfld(pointYField),
+                instruction => instruction.OpCode == OpCodes.Sub
+            );
+            cursor.Remove();
+            cursor.Remove();
+            cursor.Remove();
+            cursor.GotoNext(
+                instruction => instruction.MatchLdloc(ScreenOverdrawOffsetIndex),
+                instruction => instruction.MatchLdfld(pointXField),
+                instruction => instruction.OpCode == OpCodes.Sub
+            );
+            cursor.Remove();
+            cursor.Remove();
+            cursor.Remove();
+        }
+        catch (Exception)
+        {
+            MonoModHooks.DumpIL(ModContent.GetInstance<FancyLightingMod>(), context);
+        }
     }
 
     private void _TileLightScanner_ExportTo(

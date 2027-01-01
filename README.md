@@ -31,6 +31,7 @@ View the [Mod.Call() API documentation](ModCallAPI.md) for mod developers.
 - Fixed a bug that caused Depth of Field to not automatically enable color lighting despite needing it
 - Fixed a bug with starburst that occurred in the Abyss from Calamity Mod
 - Fixed a bug with the GetConfigState mod calls that caused the state of the Fancy Atmosphere setting to be incorrectly reported
+- Fixed a vanilla bug that caused walls to not be drawn near the edges of the world when using resolutions above 1920x1200
 - The underworld background is now brightened in camera mode as well when using full HDR rendering
 - Made various optimizations to Smooth Lighting
 - Fixed some potential graphical glitches
