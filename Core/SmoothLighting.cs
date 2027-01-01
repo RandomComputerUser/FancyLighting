@@ -1638,6 +1638,7 @@ public sealed class SmoothLighting
         bool doScaling,
         bool lightColorPass = false,
         bool inverseOverbrightPass = false,
+        float brightness = 1f,
         Texture2D glow = null,
         Texture2D lightedGlow = null,
         Texture2D ambientOcclusion = null
@@ -1683,14 +1684,9 @@ public sealed class SmoothLighting
                 ? _lightColorDitheredEffect
                 : _lightColorEffect
             : inverseOverbrightPass
-                ? (
-                    dst is null
-                        ? _inverseOverbrightMaxInplaceEffect
-                        : _inverseOverbrightMaxEffect
-                ).SetParameter(
-                    "Brightness",
-                    PostProcessing.CalculateHiDefBackgroundBrightness()
-                )
+                ? dst is null
+                    ? _inverseOverbrightMaxInplaceEffect
+                    : _inverseOverbrightMaxEffect
                 : normalsEffectFlag
                     ? ditheredEffectFlag
                         ? enhancedGlowEffectFlag
@@ -1783,7 +1779,10 @@ public sealed class SmoothLighting
         }
 
         var gamma = PostProcessing.ContentGamma();
-        effect.SetParameter("Gamma", gamma).SetParameter("InverseGamma", 1f / gamma);
+        effect
+            .SetParameter("Gamma", gamma)
+            .SetParameter("InverseGamma", 1f / gamma)
+            .SetParameter("Brightness", brightness);
 
         MainGraphics.ResetSavedTextures();
 

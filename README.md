@@ -27,6 +27,7 @@ View the [Mod.Call() API documentation](ModCallAPI.md) for mod developers.
 - Made sunlight/moonlight slightly bluer when it is raining heavily and Fancy Sky Light Colors is enabled
 - Fixed a bug with tile entity smooth lighting that caused relics to appear too bright
 - Tweaked tile smooth lighting glow rendering to be slightly more accurate
+- Fixed a bug that caused cave backgrounds to be too bright when using Smooth Lighting
 - Fixed a bug that caused rain to affect the strength of Fancy Sky Light Shading even while in space
 - Fixed a bug that caused Depth of Field to not automatically enable color lighting despite needing it
 - Fixed a bug with starburst that occurred in the Abyss from Calamity Mod

@@ -1451,7 +1451,8 @@ public sealed class FancyLightingMod : Mod
                 background: false,
                 disableNormalMaps: true,
                 doScaling: true,
-                inverseOverbrightPass: true
+                inverseOverbrightPass: true,
+                brightness: PostProcessing.CalculateHiDefBackgroundBrightness()
             );
         }
         else if (switchedTargets)
@@ -1556,22 +1557,7 @@ public sealed class FancyLightingMod : Mod
         }
 
         _smoothLightingInstance.CalculateSmoothLighting();
-
-        if (!_smoothLightingInstance.CanDrawSmoothLighting)
-        {
-            orig(self);
-            return;
-        }
-
-        UseWhiteLightMap(true);
-        try
-        {
-            orig(self);
-        }
-        finally
-        {
-            UseWhiteLightMap(false);
-        }
+        orig(self);
     }
 
     private void _Main_DrawBackground(On_Main.orig_DrawBackground orig, Main self)
@@ -1594,7 +1580,10 @@ public sealed class FancyLightingMod : Mod
             {
                 Main.tileBatch.End();
                 Main.spriteBatch.End();
-                DoSmoothLightingBackgroundCameraMode(() => orig(self));
+                DoSmoothLightingBackgroundCameraMode(
+                    () => orig(self),
+                    brightness: WorldUtils.CaveBackgroundBrightnessMult()
+                );
                 Main.tileBatch.Begin();
                 Main.spriteBatch.Begin();
             }
@@ -1602,7 +1591,8 @@ public sealed class FancyLightingMod : Mod
             {
                 DoSmoothLightingBackground(
                     () => orig(self),
-                    Main.instance.backgroundTarget
+                    Main.instance.backgroundTarget,
+                    brightness: WorldUtils.CaveBackgroundBrightnessMult()
                 );
             }
         }
@@ -1618,24 +1608,9 @@ public sealed class FancyLightingMod : Mod
         bool isBackground
     )
     {
-        if (SpiritReforgedCompatibility._useFixes)
-        {
-            var prevUseWhiteLightMap = _useWhiteLightMap;
-            UseWhiteLightMap(false);
-            try
-            {
-                orig(self, isBackground);
-            }
-            finally
-            {
-                UseWhiteLightMap(prevUseWhiteLightMap);
-            }
-
-            return;
-        }
-
         if (
             !isBackground
+            || SpiritReforgedCompatibility._useFixes
             || MainGraphics.InCameraMode
             || Main.drawToScreen
             || !LightingConfig.Instance.SmoothLightingEnabled()
@@ -2265,10 +2240,26 @@ public sealed class FancyLightingMod : Mod
 
     private void DoSmoothLightingBackground(
         Action drawAction,
-        RenderTarget2D backgroundTarget
+        RenderTarget2D backgroundTarget,
+        float brightness = 1f
     )
     {
-        drawAction();
+        if (!_smoothLightingInstance.CanDrawSmoothLighting)
+        {
+            drawAction();
+            return;
+        }
+
+        UseWhiteLightMap(true);
+        try
+        {
+            drawAction();
+        }
+        finally
+        {
+            UseWhiteLightMap(false);
+        }
+
         Main.tileBatch.End();
         Main.spriteBatch.End();
 
@@ -2280,7 +2271,8 @@ public sealed class FancyLightingMod : Mod
                 background: true,
                 disableNormalMaps: true,
                 doScaling: false,
-                lightColorPass: true
+                lightColorPass: true,
+                brightness: brightness
             );
         }
 
@@ -2288,7 +2280,10 @@ public sealed class FancyLightingMod : Mod
         Main.spriteBatch.Begin();
     }
 
-    private void DoSmoothLightingBackgroundCameraMode(Action drawAction)
+    private void DoSmoothLightingBackgroundCameraMode(
+        Action drawAction,
+        float brightness = 1f
+    )
     {
         _smoothLightingInstance.CalculateSmoothLighting(cameraMode: true);
         if (!_smoothLightingInstance.CanDrawSmoothLighting)
@@ -2325,7 +2320,8 @@ public sealed class FancyLightingMod : Mod
             background: true,
             disableNormalMaps: true,
             doScaling: true,
-            lightColorPass: true
+            lightColorPass: true,
+            brightness: brightness
         );
 
         Blitter.BlitOrSwap(

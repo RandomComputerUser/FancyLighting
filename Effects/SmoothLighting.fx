@@ -667,7 +667,8 @@ float4 NormalsDitheredEnhancedGlowFancySky_PS(PixelShaderInput input) : COLOR0
 float4 LightColor_PS(LightMapOnlyPixelShaderInput input) : COLOR0
 {
     float4 lightColor = tex2D(TextureSampler, input.LightTexCoord);
-
+    
+    lightColor.rgb *= Brightness;
     return saturate(lightColor);
 }
 
@@ -675,6 +676,7 @@ float4 LightColorDithered_PS(LightMapOnlyPixelShaderInput input) : COLOR0
 {
     float4 lightColor = tex2D(TextureSampler, input.LightTexCoord);
 
+    lightColor.rgb *= Brightness;
     lightColor.rgb += DitherNoise(input.Position.xy);
     return saturate(lightColor);
 }
