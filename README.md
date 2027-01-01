@@ -13,7 +13,7 @@ View the [Mod.Call() API documentation](ModCallAPI.md) for mod developers.
 
 ## Latest Version
 
-### v1.2.14 (2026-12-??)
+### v1.3.0 (2027-01-??)
 - Added Sky Light Object Shading (requires HDR rendering)
 - Added Sky Light Background Shading
 - Added Water Reflections
