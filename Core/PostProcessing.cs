@@ -230,6 +230,9 @@ public sealed class PostProcessing
 
         var mainMenu = Main.gameMenu;
         var cameraMode = MainGraphics.InCameraMode;
+        var doOverbright =
+            LightingConfig.Instance.SmoothLightingEnabled()
+            && LightingConfig.Instance.DrawOverbright();
         var hiDef = LightingConfig.Instance.HiDefFeaturesEnabled();
         var doBloom = hiDef && PreferencesConfig.Instance.HdrBloom;
         var depthOfField = PreferencesConfig.Instance.DepthOfField;
@@ -252,11 +255,7 @@ public sealed class PostProcessing
         var lightMapTexture = TextureAssets.MagicPixel.Value; // fallback that won't brighten anything
         var lightMapTransform = Matrix.Identity;
 
-        if (
-            !mainMenu
-            && LightingConfig.Instance.SmoothLightingEnabled()
-            && LightingConfig.Instance.DrawOverbright()
-        )
+        if (LightingConfig.Instance.NeedsSeparateBackground())
         {
             smoothLightingInstance.CalculateSmoothLighting(cameraMode);
             if (smoothLightingInstance.CanDrawSmoothLighting)
@@ -307,31 +306,42 @@ public sealed class PostProcessing
 
             if (!hiDef)
             {
-                MainGraphics.ResetSavedTextures();
-                if (separateBackground)
+                if (doOverbright)
                 {
-                    MainGraphics.SetTexture(8, backgroundTarget, SamplerState.PointClamp);
-                }
-                MainGraphics.SetTexture(9, lightMapTexture, SamplerState.LinearClamp);
-                if (!disableDither)
-                {
-                    MainGraphics.SetTexture(10, _ditherNoise, SamplerState.PointWrap);
-                }
+                    MainGraphics.ResetSavedTextures();
+                    if (separateBackground)
+                    {
+                        MainGraphics.SetTexture(
+                            8,
+                            backgroundTarget,
+                            SamplerState.PointClamp
+                        );
+                    }
+                    MainGraphics.SetTexture(9, lightMapTexture, SamplerState.LinearClamp);
+                    if (!disableDither)
+                    {
+                        MainGraphics.SetTexture(10, _ditherNoise, SamplerState.PointWrap);
+                    }
 
-                Blitter.Blit(
-                    currTarget,
-                    nextTarget,
-                    (
-                        separateBackground
-                            ? disableDither
-                                ? _overbrightCombineLayersEffect
-                                : _overbrightCombineLayersDitheredEffect
-                            : disableDither
-                                ? _overbrightEffect
-                                : _overbrightDitheredEffect
-                    ).SetParameter("MatrixTransform", lightMapTransform)
-                );
-                MainGraphics.RestoreSavedTextures();
+                    Blitter.Blit(
+                        currTarget,
+                        nextTarget,
+                        (
+                            separateBackground
+                                ? disableDither
+                                    ? _overbrightCombineLayersEffect
+                                    : _overbrightCombineLayersDitheredEffect
+                                : disableDither
+                                    ? _overbrightEffect
+                                    : _overbrightDitheredEffect
+                        ).SetParameter("MatrixTransform", lightMapTransform)
+                    );
+                    MainGraphics.RestoreSavedTextures();
+                }
+                else
+                {
+                    BlitTwo(currTarget, backgroundTarget, nextTarget);
+                }
 
                 (currTarget, nextTarget) = (nextTarget, currTarget);
             }

@@ -24,9 +24,9 @@ internal static class ConfigState
         FancyAtmosphereEnabled = 14,
         FancySkyLightColorsEnabled = 15,
         FancySkyLightCloudShadingEnabled = 16,
-        FancySkyLightBackgroundShadingEnabled = 17,
-        FancySkyLightNormalsShadingEnabled = 18,
-        FancySkyLightObjectShadingEnabled = 19,
+        FancySkyLightObjectShadingEnabled = 17,
+        FancySkyLightBackgroundShadingEnabled = 18,
+        FancySkyLightNormalsShadingEnabled = 19,
         WaterReflectionsEnabled = 20,
         SmoothLightingActiveLightMapOverride = 21,
         AmbientOcclusionActiveRenderState = 22,
@@ -95,9 +95,9 @@ internal static class ConfigState
             ("FancyAtmosphereEnabled", "bool"),
             ("FancySkyLightColorsEnabled", "bool"),
             ("FancySkyLightCloudShadingEnabled", "bool"),
+            ("FancySkyLightObjectShadingEnabled", "bool"),
             ("FancySkyLightBackgroundShadingEnabled", "bool"),
             ("FancySkyLightNormalsShadingEnabled", "bool"),
-            ("FancySkyLightObjectShadingEnabled", "bool"),
             ("WaterReflectionsEnabled", "bool"),
             ("SmoothLightingActiveLightMapOverride", "SmoothLightingLightMapOverride"),
             ("AmbientOcclusionActiveRenderState", "AmbientOcclusionRenderState"),
@@ -249,16 +249,16 @@ internal static class ConfigState
             config.FancySkyLightCloudShadingEnabled()
         );
         SetConfigState(
+            ConfigStateIndex.FancySkyLightObjectShadingEnabled,
+            config.FancySkyLightObjectShadingEnabled()
+        );
+        SetConfigState(
             ConfigStateIndex.FancySkyLightBackgroundShadingEnabled,
             config.FancySkyLightBackgroundShadingEnabled()
         );
         SetConfigState(
             ConfigStateIndex.FancySkyLightNormalsShadingEnabled,
             config.FancySkyLightNormalsShadingEnabled()
-        );
-        SetConfigState(
-            ConfigStateIndex.FancySkyLightObjectShadingEnabled,
-            config.FancySkyLightObjectShadingEnabled()
         );
         SetConfigState(
             ConfigStateIndex.WaterReflectionsEnabled,

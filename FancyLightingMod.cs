@@ -314,6 +314,7 @@ public sealed class FancyLightingMod : Mod
 
             if (
                 !SettingsSystem.NeedsPostProcessing(
+                    mainMenu: false,
                     cameraModeOverride: true,
                     unloadCheck: true
                 )
@@ -543,10 +544,10 @@ public sealed class FancyLightingMod : Mod
 
                 if (PreferencesConfig.Instance.DepthOfFieldEnabled())
                 {
-                    SeparateBackground(cameraMode: false, mainMenu: true);
+                    ProcessBackground(cameraMode: false, mainMenu: true);
                 }
 
-                if (!SettingsSystem.NeedsPostProcessing())
+                if (!SettingsSystem.NeedsPostProcessing(mainMenu: true))
                 {
                     return;
                 }
@@ -1118,7 +1119,7 @@ public sealed class FancyLightingMod : Mod
         }
 
         if (
-            !SettingsSystem.NeedsPostProcessing()
+            !SettingsSystem.NeedsPostProcessing(Main.gameMenu)
             || (Main.gameMenu && SettingsSystem._doDrawILHookFailed)
         )
         {
@@ -1249,15 +1250,10 @@ public sealed class FancyLightingMod : Mod
     {
         orig(self);
 
-        var doOverbright =
-            LightingConfig.Instance.SmoothLightingEnabled()
-            && LightingConfig.Instance.DrawOverbright();
-        var doDepthOfField = PreferencesConfig.Instance.DepthOfFieldEnabled();
-
         if (
             MainGraphics.InCameraMode
             || !MainGraphics.DoingCapture
-            || !(doOverbright || doDepthOfField)
+            || !SettingsSystem.NeedsProcessBackground()
         )
         {
             return;
@@ -1272,7 +1268,7 @@ public sealed class FancyLightingMod : Mod
             && Main.instance.tileTarget is { Width: > 0, Height: > 0 }
             && !_smoothLightingInstance.CanDrawSmoothLighting;
 
-        var usingSeparateBackground = SeparateBackground(
+        var usingSeparateBackground = ProcessBackground(
             cameraMode: false,
             willClearBackgroundLater: doSyncHdr && _smoothLightingInstance.ReadyForHdrSync
         );
@@ -1293,12 +1289,7 @@ public sealed class FancyLightingMod : Mod
     {
         orig(self, flat);
 
-        var doOverbright =
-            LightingConfig.Instance.SmoothLightingEnabled()
-            && LightingConfig.Instance.DrawOverbright();
-        var doDepthOfField = PreferencesConfig.Instance.DepthOfFieldEnabled();
-
-        if (!MainGraphics.InCameraMode || !(doOverbright || doDepthOfField))
+        if (!MainGraphics.InCameraMode || !SettingsSystem.NeedsProcessBackground())
         {
             return;
         }
@@ -1306,21 +1297,19 @@ public sealed class FancyLightingMod : Mod
         var sbParams = Main.spriteBatch.GetParameters();
         Main.spriteBatch.End();
 
-        SeparateBackground(cameraMode: true);
+        ProcessBackground(cameraMode: true);
 
         Main.spriteBatch.Begin(sbParams);
     }
 
-    private bool SeparateBackground(
+    private bool ProcessBackground(
         bool cameraMode,
         bool mainMenu = false,
         bool willClearBackgroundLater = false
     )
     {
-        var doOverbright =
-            LightingConfig.Instance.SmoothLightingEnabled()
-            && LightingConfig.Instance.DrawOverbright()
-            && !mainMenu;
+        var needsSeparateBackground =
+            LightingConfig.Instance.NeedsSeparateBackground() && !mainMenu;
         var doDepthOfField = PreferencesConfig.Instance.DepthOfFieldEnabled();
         var hiDef = LightingConfig.Instance.HiDefFeaturesEnabled();
         var hdrCompatBlending =
@@ -1328,7 +1317,7 @@ public sealed class FancyLightingMod : Mod
 
         if (!hiDef)
         {
-            if (doOverbright)
+            if (needsSeparateBackground)
             {
                 TextureUtils.MatchSizeFormatAndUsage(
                     ref _backgroundTarget,
@@ -1346,24 +1335,26 @@ public sealed class FancyLightingMod : Mod
                 _blurRenderer ??= new();
                 _blurRenderer.Blur(
                     MainGraphics.ScreenTarget,
-                    doOverbright ? _backgroundTarget : MainGraphics.ScreenTarget,
+                    needsSeparateBackground
+                        ? _backgroundTarget
+                        : MainGraphics.ScreenTarget,
                     PreferencesConfig.Instance.DepthOfFieldRadius,
                     zoom: cameraMode ? 1f : Main.BackgroundViewMatrix.Zoom.X
                 );
             }
-            else if (doOverbright)
+            else if (needsSeparateBackground)
             {
                 Blitter.BlitOrSwap(ref MainGraphics.ScreenTarget, ref _backgroundTarget);
                 MainGraphics.AssignScreenTargets();
             }
 
-            if (doOverbright && !willClearBackgroundLater)
+            if (needsSeparateBackground && !willClearBackgroundLater)
             {
                 Main.graphics.GraphicsDevice.SetRenderTarget(MainGraphics.ScreenTarget);
                 Main.graphics.GraphicsDevice.Clear(Color.Transparent);
             }
 
-            return doOverbright;
+            return needsSeparateBackground;
         }
 
         var switchedTargets = false;

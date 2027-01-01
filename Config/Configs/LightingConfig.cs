@@ -20,10 +20,17 @@ public sealed class LightingConfig : ModConfig
         || UseFancySkyRendering
         || UseFancySkyColors
         || UseSkyLightCloudShading
+        || (UseSkyLightObjectShading && UseSmoothLighting)
         || UseSkyLightBackgroundShading
-        || UseSkyLightNormalsShading
-        || UseSkyLightObjectShading
+        || (UseSkyLightNormalsShading && UseSmoothLighting && SimulateNormalMaps)
         || UseWaterReflections;
+
+    public bool NeedsSeparateBackground() =>
+        !Main.gameMenu
+        && (
+            (SmoothLightingEnabled() && DrawOverbright())
+            || FancySkyLightObjectShadingEnabled()
+        );
 
     // Smooth Lighting
 
@@ -69,14 +76,16 @@ public sealed class LightingConfig : ModConfig
     public bool FancySkyLightCloudShadingEnabled() =>
         UseSkyLightCloudShading && Lighting.UsingNewLighting;
 
+    public bool FancySkyLightObjectShadingEnabled() =>
+        UseSkyLightObjectShading && SmoothLightingEnabled();
+
     public bool FancySkyLightBackgroundShadingEnabled() =>
         UseSkyLightBackgroundShading && Lighting.UsingNewLighting;
 
     public bool FancySkyLightNormalsShadingEnabled() =>
         UseSkyLightNormalsShading && SmoothLightingEnabled() && SimulateNormalMaps;
 
-    public bool FancySkyLightObjectShadingEnabled() =>
-        UseSkyLightObjectShading && SmoothLightingEnabled() && DrawOverbright();
+    // Liquid Rendering
 
     public bool WaterReflectionsEnabled() =>
         UseWaterReflections && Lighting.UsingNewLighting;
@@ -109,9 +118,9 @@ public sealed class LightingConfig : ModConfig
         _useFancySkyRendering = options.UseFancySkyRendering;
         _useFancySkyColors = options.UseFancySkyColors;
         _useSkyLightCloudShading = options.UseSkyLightCloudShading;
+        _useSkyLightObjectShading = options.UseSkyLightObjectShading;
         _useSkyLightBackgroundShading = options.UseSkyLightBackgroundShading;
         _useSkyLightNormalsShading = options.UseSkyLightNormalsShading;
-        _useSkyLightObjectShading = options.UseSkyLightObjectShading;
 
         _useWaterReflections = options.UseWaterReflections;
     }
@@ -411,6 +420,19 @@ public sealed class LightingConfig : ModConfig
 
     private bool _useSkyLightCloudShading;
 
+    [DefaultValue(DefaultOptions.UseSkyLightObjectShading)]
+    public bool UseSkyLightObjectShading
+    {
+        get => _useSkyLightObjectShading;
+        set
+        {
+            _useSkyLightObjectShading = value;
+            UpdatePreset();
+        }
+    }
+
+    private bool _useSkyLightObjectShading;
+
     [DefaultValue(DefaultOptions.UseSkyLightBackgroundShading)]
     public bool UseSkyLightBackgroundShading
     {
@@ -436,19 +458,6 @@ public sealed class LightingConfig : ModConfig
     }
 
     private bool _useSkyLightNormalsShading;
-
-    [DefaultValue(DefaultOptions.UseSkyLightObjectShading)]
-    public bool UseSkyLightObjectShading
-    {
-        get => _useSkyLightObjectShading;
-        set
-        {
-            _useSkyLightObjectShading = value;
-            UpdatePreset();
-        }
-    }
-
-    private bool _useSkyLightObjectShading;
 
     // Liquid Rendering
 

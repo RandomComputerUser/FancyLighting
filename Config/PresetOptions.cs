@@ -59,14 +59,14 @@ internal record PresetOptions
     public bool UseSkyLightCloudShading { get; init; } =
         DefaultOptions.UseSkyLightCloudShading;
 
+    public bool UseSkyLightObjectShading { get; init; } =
+        DefaultOptions.UseSkyLightObjectShading;
+
     public bool UseSkyLightBackgroundShading { get; init; } =
         DefaultOptions.UseSkyLightBackgroundShading;
 
     public bool UseSkyLightNormalsShading { get; init; } =
         DefaultOptions.UseSkyLightNormalsShading;
-
-    public bool UseSkyLightObjectShading { get; init; } =
-        DefaultOptions.UseSkyLightObjectShading;
 
     // Liquid Rendering
 
@@ -97,9 +97,9 @@ internal record PresetOptions
         UseFancySkyRendering = config.UseFancySkyRendering;
         UseFancySkyColors = config.UseFancySkyColors;
         UseSkyLightCloudShading = config.UseSkyLightCloudShading;
+        UseSkyLightObjectShading = config.UseSkyLightObjectShading;
         UseSkyLightBackgroundShading = config.UseSkyLightBackgroundShading;
         UseSkyLightNormalsShading = config.UseSkyLightNormalsShading;
-        UseSkyLightObjectShading = config.UseSkyLightObjectShading;
 
         UseWaterReflections = config.UseWaterReflections;
     }
@@ -123,9 +123,9 @@ internal record PresetOptions
             UseFancySkyRendering = false,
             UseFancySkyColors = false,
             UseSkyLightCloudShading = false,
+            UseSkyLightObjectShading = false,
             UseSkyLightBackgroundShading = false,
             UseSkyLightNormalsShading = false,
-            UseSkyLightObjectShading = false,
             UseWaterReflections = false,
         };
 
@@ -148,9 +148,9 @@ internal record PresetOptions
             UseFancySkyRendering = true,
             UseFancySkyColors = true,
             UseSkyLightCloudShading = false,
+            UseSkyLightObjectShading = false,
             UseSkyLightBackgroundShading = false,
             UseSkyLightNormalsShading = false,
-            UseSkyLightObjectShading = false,
             UseWaterReflections = false,
         };
 
@@ -175,9 +175,9 @@ internal record PresetOptions
             UseFancySkyRendering = true,
             UseFancySkyColors = true,
             UseSkyLightCloudShading = true,
+            UseSkyLightObjectShading = true,
             UseSkyLightBackgroundShading = true,
             UseSkyLightNormalsShading = true,
-            UseSkyLightObjectShading = true,
             UseWaterReflections = false,
         };
 
@@ -200,9 +200,9 @@ internal record PresetOptions
             UseFancySkyRendering = true,
             UseFancySkyColors = true,
             UseSkyLightCloudShading = true,
+            UseSkyLightObjectShading = true,
             UseSkyLightBackgroundShading = true,
             UseSkyLightNormalsShading = true,
-            UseSkyLightObjectShading = true,
             UseWaterReflections = true,
         };
 

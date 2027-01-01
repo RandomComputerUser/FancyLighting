@@ -776,6 +776,16 @@ LightingConfig: {
 		Tooltip: Add shading to clouds caused by sunlight and moonlight
 	}
 
+	UseSkyLightObjectShading: {
+		Label: Sky Light Object Shading
+		Tooltip:
+			'''
+			Add shading to foreground objects caused by sunlight and moonlight
+
+			{$Snippets.RequireSmoothLighting}
+			'''
+	}
+
 	UseSkyLightBackgroundShading: {
 		Label: Sky Light Background Shading
 		Tooltip: Add shading to biome backgrounds caused by sunlight and moonlight
@@ -789,17 +799,6 @@ LightingConfig: {
 
 			{$Snippets.RequireSmoothLighting}
 			{$Snippets.RequireNormalMaps}
-			'''
-	}
-
-	UseSkyLightObjectShading: {
-		Label: Sky Light Object Shading
-		Tooltip:
-			'''
-			Add shading to foreground objects caused by sunlight and moonlight
-
-			{$Snippets.RequireSmoothLighting}
-			{$Snippets.RequireRenderModeHdr}
 			'''
 	}
 
@@ -943,7 +942,6 @@ Snippets: {
 	BasicHdr: "{$RenderMode.BicubicOverbright.Label}"
 	FullHdr: "{$RenderMode.EnhancedHdr.Label}"
 	RequireSmoothLighting: "[c/FF00FF:{$Snippets.SmoothLighting}] [c/FF80FF:must be] [c/FF00FF:enabled] [c/FF80FF:for this setting to have an effect]"
-	RequireRenderModeHdr: "[c/FF00FF:{$Snippets.RenderMode}] [c/FF80FF:must be set to] [c/FF00FF:{$Snippets.BasicHdr}] [c/FF80FF:or] [c/FF00FF:{$Snippets.FullHdr}] [c/FF80FF:for this setting to have an effect]"
 	RequireRenderModeFullHdr: "[c/FF00FF:{$Snippets.RenderMode}] [c/FF80FF:must be set to] [c/FF00FF:{$Snippets.FullHdr}] [c/FF80FF:for this setting to have an effect]"
 	RequireLightMapBlurring: "[c/FF00FF:{$Snippets.LightMapBlurring}] [c/FF80FF:must be] [c/FF00FF:enabled] [c/FF80FF:for this setting to have an effect]"
 	RequireNormalMaps: "[c/FF00FF:{$Snippets.NormalMaps}] [c/FF80FF:must be] [c/FF00FF:enabled] [c/FF80FF:for this setting to have an effect]"

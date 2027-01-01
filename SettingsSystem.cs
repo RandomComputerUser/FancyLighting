@@ -102,7 +102,8 @@ internal sealed class SettingsSystem : ModSystem
         PerformanceTracker.Enabled = DeveloperConfig.Instance.MonitorPerformance;
 
         var needsPostProcessing =
-            NeedsPostProcessing(cameraModeOverride: true) || NeedsCapture();
+            NeedsPostProcessing(Main.gameMenu, cameraModeOverride: true)
+            || (Main.gameMenu ? NeedsMainMenuCapture() : NeedsCapture());
         if (needsPostProcessing && !_prevNeedsPostProcessing)
         {
             Filters.Scene.OnPostDraw += DoNothing;
@@ -159,6 +160,7 @@ internal sealed class SettingsSystem : ModSystem
     private static bool IsEventOccurring() => Main.invasionProgressNearInvasion;
 
     internal static bool NeedsPostProcessing(
+        bool mainMenu,
         bool cameraModeOverride = false,
         bool unloadCheck = false
     ) =>
@@ -174,12 +176,21 @@ internal sealed class SettingsSystem : ModSystem
                 unloadCheck
                     ? LightingConfig.Instance.UseSmoothLighting
                     : LightingConfig.Instance.SmoothLightingEnabled()
-            ) && LightingConfig.Instance.DrawOverbright()
+            )
+            && (
+                LightingConfig.Instance.DrawOverbright()
+                || LightingConfig.Instance.UseSkyLightObjectShading
+            )
+            && (!mainMenu || unloadCheck)
         )
         || (
             unloadCheck
                 ? LightingConfig.Instance.UseWaterReflections
-                : LightingConfig.Instance.WaterReflectionsEnabled()
+                : (
+                    LightingConfig.Instance.WaterReflectionsEnabled()
+                    && !mainMenu
+                    && (cameraModeOverride || !MainGraphics.InCameraMode)
+                )
         );
 
     private static bool NeedsCapture() =>
@@ -198,7 +209,7 @@ internal sealed class SettingsSystem : ModSystem
 
     internal static bool NeedsMainMenuCapture() =>
         (
-            NeedsPostProcessing()
+            NeedsPostProcessing(mainMenu: true)
             || LightingConfig.Instance.FancySkyLightCloudShadingEnabled()
             || LightingConfig.Instance.FancySkyLightBackgroundShadingEnabled()
             || PreferencesConfig.Instance.DepthOfFieldEnabled()
@@ -208,6 +219,10 @@ internal sealed class SettingsSystem : ModSystem
             TextureUtils.IsValidTexture(Main.screenTarget)
             && TextureUtils.IsValidTexture(Main.screenTargetSwap)
         );
+
+    internal static bool NeedsProcessBackground() =>
+        LightingConfig.Instance.NeedsSeparateBackground()
+        || PreferencesConfig.Instance.DepthOfFieldEnabled();
 
     internal static bool HdrEnhancedAlphaBlendingDisabled() =>
         CompatibilityConfig.Instance.HdrEnhancedAlphaBlendingDisabled()
