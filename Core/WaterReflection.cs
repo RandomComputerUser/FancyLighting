@@ -102,6 +102,7 @@ public sealed class WaterReflection
         var showInvisibleWalls = Main.ShouldShowInvisibleWalls();
         var surfaceLevel = (int)Main.worldSurface;
 
+        // multithreading did not give me much of a gain here
         var i = 0;
         var j = 0;
         for (var x = xmin; x < xmax; ++x)
