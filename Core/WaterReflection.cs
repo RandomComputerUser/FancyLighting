@@ -301,7 +301,11 @@ public sealed class WaterReflection
                 (flipped ? src.Height - FadeHeight : FadeHeight) / src.Height
             )
             .SetParameter("FadeEnd", flipped ? 1f : 0f)
-            .SetParameter("HeightMult", (float)(16.0 * zoom / src.Height));
+            .SetParameter("HeightMult", (float)(16.0 * zoom / src.Height))
+            .SetParameter(
+                "ReflectionStrength",
+                Math.Max(PreferencesConfig.Instance.WaterReflectionMultiplier(), 0f)
+            );
 
         MainGraphics.ResetSavedTextures();
         MainGraphics.SetTexture(8, _depthTexture, SamplerState.LinearClamp);

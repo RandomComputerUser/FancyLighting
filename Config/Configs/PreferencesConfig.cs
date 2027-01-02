@@ -48,6 +48,8 @@ public sealed class PreferencesConfig : ModConfig
 
     public float ObjectShadingMultiplier() => ObjectShadingStrength / 10f;
 
+    public float WaterReflectionMultiplier() => WaterReflectionStrength / 10f;
+
     public bool DepthOfFieldEnabled() => DepthOfField && Lighting.UsingNewLighting;
 
     public override void OnChanged()
@@ -214,6 +216,14 @@ public sealed class PreferencesConfig : ModConfig
     [DefaultValue(DefaultOptions.ObjectShadingStrength)]
     [Slider]
     public int ObjectShadingStrength { get; set; }
+
+    // Liquid Rendering
+
+    [Header("LiquidRendering")]
+    [Range(1, 10)]
+    [DefaultValue(DefaultOptions.WaterReflectionStrength)]
+    [Slider]
+    public int WaterReflectionStrength { get; set; }
 
     // Miscellaneous
 

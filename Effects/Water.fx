@@ -15,12 +15,13 @@ float FadeBegin;
 float FadeEnd;
 float HeightMult;
 
+float ReflectionStrength;
+
 #define DEPTH_MULT (65535.0 / 256.0)
 #define DEPTH_BASE (-1.0)
 // use 256.5 instead of 256.0 so that values of 256 definitely are <= this value
 #define ZERO_DEPTH (256.5 / 65535.0)
 
-#define BASE_MULT 0.75
 #define MAX_DEPTH 10.0
 #define DEPTH_DECAY_RATE 0.5
 #define CEILING_DECAY_RATE 1.0
@@ -206,7 +207,7 @@ float4 WaterReflection_PS(
     float height = 2.0 * depthInfo.Depth + ripple.Offset;
     float2 reflectionTexCoord = float2(texCoord.x, texCoord.y - HeightMult * height);
     
-    float reflectionMult = BASE_MULT * waterColor.a * depthInfo.Mult * ripple.Mult;
+    float reflectionMult = ReflectionStrength * waterColor.a * depthInfo.Mult * ripple.Mult;
     reflectionMult *= Linearstep(FadeEnd, FadeBegin, reflectionTexCoord.y);
     reflectionMult *= exp2(-DEPTH_DECAY_RATE * depthInfo.Depth);
     reflectionMult *= lerp(
@@ -251,7 +252,7 @@ float4 WaterReflectionHiDef_PS(
     float height = 2.0 * depthInfo.Depth + ripple.Offset;
     float2 reflectionTexCoord = float2(texCoord.x, texCoord.y - HeightMult * height);
     
-    float reflectionMult = BASE_MULT * waterColor.a * depthInfo.Mult * ripple.Mult;
+    float reflectionMult = ReflectionStrength * waterColor.a * depthInfo.Mult * ripple.Mult;
     reflectionMult *= Linearstep(FadeEnd, FadeBegin, reflectionTexCoord.y);
     reflectionMult *= exp2(-DEPTH_DECAY_RATE * depthInfo.Depth);
     reflectionMult *= lerp(

@@ -201,6 +201,7 @@ PreferencesConfig: {
 		AmbientOcclusion: Ambient Occlusion
 		FancyLightingEngine: Fancy Lighting Engine
 		FancySky: Fancy Sky
+		LiquidRendering: Liquid Rendering
 		Miscellaneous: Miscellaneous
 	}
 
@@ -533,6 +534,18 @@ PreferencesConfig: {
 			Higher values increase the contrast of shading
 
 			{$Snippets.RequireSkyLightObjectShading}
+			'''
+	}
+
+	# Liquid Rendering
+	
+	WaterReflectionStrength: {
+		Label: Water Reflection Strength
+		Tooltip:
+			'''
+			The strength of reflections on water
+
+			{$Snippets.RequireWaterReflections}
 			'''
 	}
 
@@ -937,6 +950,7 @@ Snippets: {
 	SkyLightCloudShading: "{$LightingConfig.UseSkyLightCloudShading.Label}"
 	SkyLightBackgroundShading: "{$LightingConfig.UseSkyLightBackgroundShading.Label}"
 	SkyLightObjectShading: "{$LightingConfig.UseSkyLightObjectShading.Label}"
+	WaterReflections: "{$LightingConfig.UseWaterReflections.Label}"
 	ToneMappingOperator: "{$PreferencesConfig.ToneMappingOperator.Label}"
 	HdrBloom: "{$PreferencesConfig.HdrBloom.Label}"
 	BasicHdr: "{$RenderMode.BicubicOverbright.Label}"
@@ -951,6 +965,7 @@ Snippets: {
 	RequireSkyLightCloudShading: "[c/FF00FF:{$Snippets.SkyLightCloudShading}] [c/FF80FF:must be] [c/FF00FF:enabled] [c/FF80FF:for this setting to have an effect]"
 	RequireSkyLightBackgroundShading: "[c/FF00FF:{$Snippets.SkyLightBackgroundShading}] [c/FF80FF:must be] [c/FF00FF:enabled] [c/FF80FF:for this setting to have an effect]"
 	RequireSkyLightObjectShading: "[c/FF00FF:{$Snippets.SkyLightObjectShading}] [c/FF80FF:must be] [c/FF00FF:enabled] [c/FF80FF:for this setting to have an effect]"
+	RequireWaterReflections: "[c/FF00FF:{$Snippets.WaterReflections}] [c/FF80FF:must be] [c/FF00FF:enabled] [c/FF80FF:for this setting to have an effect]"
 	RequireHdrBloom: "[c/FF00FF:{$Snippets.HdrBloom}] [c/FF80FF:must be] [c/FF00FF:enabled] [c/FF80FF:for this setting to have an effect]"
 	NoEffectLinearToneMapping: "[c/FF80FF:This setting has no effect when] [c/FF00FF:{$Snippets.ToneMappingOperator}] [c/FF80FF:is set to] [c/FF00FF:{$ToneMappingPreset.Linear.Label}]"
 	DisablesSkyLightObjectShading: "[c/FF80FF:This setting disables] [c/FF00FF:{$Snippets.SkyLightObjectShading}]"

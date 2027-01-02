@@ -103,6 +103,9 @@ public static class DefaultOptions
     // Liquid Rendering
     public const bool UseWaterReflections = false;
 
+    // Liquid Rendering Preferences
+    public const int WaterReflectionStrength = 5;
+
     // Miscellaneous Preferences
     public const bool DepthOfField = false;
     public const int DepthOfFieldRadius = 2;
