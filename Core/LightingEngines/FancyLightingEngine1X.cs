@@ -426,7 +426,8 @@ public sealed class FancyLightingEngine1X : FancyLightingEngineFloatDecay
 
             float verticalLight;
             {
-                ref var horizontalLight = ref workingLights[0];
+                ref var horizontalLightRef = ref workingLights[0];
+                var horizontalLight = horizontalLightRef;
 
                 if (
                     x > 1
@@ -439,6 +440,7 @@ public sealed class FancyLightingEngine1X : FancyLightingEngineFloatDecay
 
                 verticalLight = horizontalLight * mask[lightSpread[j].DistanceToTop];
                 horizontalLight *= mask[DistanceTicks];
+                horizontalLightRef = horizontalLight;
             }
 
             var edge = Math.Min(verticalDistance, circle[x]);

@@ -12,10 +12,10 @@ public sealed class FancyLightingEngine2XVec : FancyLightingEngineVecDecay
         int DistanceToTop,
         int DistanceToRight,
         Vec4 LightFrom,
-        Vec4 FromLeftX,
-        Vec4 FromLeftY,
-        Vec4 FromBottomX,
-        Vec4 FromBottomY
+        Vec4 ToRightX,
+        Vec4 ToRightY,
+        Vec4 ToTopX,
+        Vec4 ToTopY
     );
 
     private readonly record struct DistanceCache(double Top, double Right);
@@ -73,16 +73,16 @@ public sealed class FancyLightingEngine2XVec : FancyLightingEngineVecDecay
                     (value.DistanceToTop / (double)DistanceTicks)
                         + (
                             (
-                                (value.FromLeftX.X + value.FromLeftX.Y)
-                                + (value.FromLeftY.X + value.FromLeftY.Y)
+                                (value.ToTopX.X + value.ToTopX.Y)
+                                + (value.ToTopY.X + value.ToTopY.Y)
                             )
                             / 2.0
                             * distances[row].Right
                         )
                         + (
                             (
-                                (value.FromBottomX.X + value.FromBottomX.Y)
-                                + (value.FromBottomY.X + value.FromBottomY.Y)
+                                (value.ToTopX.Z + value.ToTopX.W)
+                                + (value.ToTopY.Z + value.ToTopY.W)
                             )
                             / 2.0
                             * distances[row - 1].Top
@@ -90,16 +90,16 @@ public sealed class FancyLightingEngine2XVec : FancyLightingEngineVecDecay
                     (value.DistanceToRight / (double)DistanceTicks)
                         + (
                             (
-                                (value.FromLeftX.Z + value.FromLeftX.W)
-                                + (value.FromLeftY.Z + value.FromLeftY.W)
+                                (value.ToRightX.X + value.ToRightX.Y)
+                                + (value.ToRightY.X + value.ToRightY.Y)
                             )
                             / 2.0
                             * distances[row].Right
                         )
                         + (
                             (
-                                (value.FromBottomX.Z + value.FromBottomX.W)
-                                + (value.FromBottomY.Z + value.FromBottomY.W)
+                                (value.ToRightX.Z + value.ToRightX.W)
+                                + (value.ToRightY.Z + value.ToRightY.W)
                             )
                             / 2.0
                             * distances[row - 1].Top
@@ -205,28 +205,28 @@ public sealed class FancyLightingEngine2XVec : FancyLightingEngineVecDecay
                 (float)(area[3] - area[2])
             ),
             new(
-                (float)lightFrom[4],
-                (float)lightFrom[5],
                 (float)lightFrom[7],
-                (float)lightFrom[6]
-            ),
-            new(
-                (float)lightFrom[0],
-                (float)lightFrom[1],
                 (float)lightFrom[3],
-                (float)lightFrom[2]
-            ),
-            new(
-                (float)lightFrom[8],
-                (float)lightFrom[9],
                 (float)lightFrom[11],
-                (float)lightFrom[10]
+                (float)lightFrom[15]
             ),
             new(
-                (float)lightFrom[12],
-                (float)lightFrom[13],
-                (float)lightFrom[15],
+                (float)lightFrom[6],
+                (float)lightFrom[2],
+                (float)lightFrom[10],
                 (float)lightFrom[14]
+            ),
+            new(
+                (float)lightFrom[4],
+                (float)lightFrom[0],
+                (float)lightFrom[8],
+                (float)lightFrom[12]
+            ),
+            new(
+                (float)lightFrom[5],
+                (float)lightFrom[1],
+                (float)lightFrom[9],
+                (float)lightFrom[13]
             )
         );
     }
@@ -501,8 +501,8 @@ public sealed class FancyLightingEngine2XVec : FancyLightingEngineVecDecay
             Vec3 verticalLight1;
             Vec3 verticalLight2;
             {
-                ref var horizontalLight1 = ref workingLights1[0];
-                ref var horizontalLight2 = ref workingLights2[0];
+                ref var horizontalLightRef = ref workingLights1[0];
+                var horizontalLight = horizontalLightRef;
 
                 if (
                     x > 1
@@ -510,21 +510,23 @@ public sealed class FancyLightingEngine2XVec : FancyLightingEngineVecDecay
                     && lightMask[i - horizontalChange] == solidDecay
                 )
                 {
-                    horizontalLight1 *= lightLoss;
+                    horizontalLight *= lightLoss;
                 }
 
                 verticalLight1 = verticalLight2 =
-                    horizontalLight1 * mask[lightSpread[j].DistanceToTop];
-                horizontalLight1 *= mask[DistanceTicks];
-                horizontalLight2 = horizontalLight1;
+                    horizontalLight * mask[lightSpread[j].DistanceToTop];
+                horizontalLight *= mask[DistanceTicks];
+                horizontalLightRef = workingLights2[0] = horizontalLight;
             }
 
             var edge = Math.Min(verticalDistance, circle[x]);
             var prevMask = mask;
             for (var y = 1; y <= edge; ++y)
             {
-                ref var horizontalLight1 = ref workingLights1[y];
-                ref var horizontalLight2 = ref workingLights2[y];
+                ref var horizontalLightRef1 = ref workingLights1[y];
+                ref var horizontalLightRef2 = ref workingLights2[y];
+                var horizontalLight1 = horizontalLightRef1;
+                var horizontalLight2 = horizontalLightRef2;
 
                 mask = lightMask[i += verticalChange];
                 if (mask != solidDecay)
@@ -542,98 +544,54 @@ public sealed class FancyLightingEngine2XVec : FancyLightingEngineVecDecay
                     }
                 }
 
+                var tmpVerticalLight1 = verticalLight1;
                 prevMask = mask;
 
                 ref var spread = ref lightSpread[++j];
 
                 SetLight(
                     ref lightMap[i],
-                    new Vec3(
-                        Vec4.Dot(
-                            new(
-                                horizontalLight1.X,
-                                horizontalLight2.X,
-                                verticalLight1.X,
-                                verticalLight2.X
-                            ),
-                            spread.LightFrom
-                        ),
-                        Vec4.Dot(
-                            new(
-                                horizontalLight1.Y,
-                                horizontalLight2.Y,
-                                verticalLight1.Y,
-                                verticalLight2.Y
-                            ),
-                            spread.LightFrom
-                        ),
-                        Vec4.Dot(
-                            new(
-                                horizontalLight1.Z,
-                                horizontalLight2.Z,
-                                verticalLight1.Z,
-                                verticalLight2.Z
-                            ),
-                            spread.LightFrom
-                        )
-                    )
+                    (horizontalLight1 * spread.LightFrom.X)
+                        + (horizontalLight2 * spread.LightFrom.Y)
+                        + (verticalLight1 * spread.LightFrom.Z)
+                        + (verticalLight2 * spread.LightFrom.W)
                 );
 
                 var topDecay = mask[spread.DistanceToTop];
                 var rightDecay = mask[spread.DistanceToRight];
-                var outgoingLightX =
-                    (
-                        (
-                            (horizontalLight1.X * spread.FromLeftX)
-                            + (horizontalLight2.X * spread.FromLeftY)
-                        )
-                        + (
-                            (verticalLight1.X * spread.FromBottomX)
-                            + (verticalLight2.X * spread.FromBottomY)
-                        )
-                    ) * new Vec4(topDecay.X, topDecay.X, rightDecay.X, rightDecay.X);
-                var outgoingLightY =
-                    (
-                        (
-                            (horizontalLight1.Y * spread.FromLeftX)
-                            + (horizontalLight2.Y * spread.FromLeftY)
-                        )
-                        + (
-                            (verticalLight1.Y * spread.FromBottomX)
-                            + (verticalLight2.Y * spread.FromBottomY)
-                        )
-                    ) * new Vec4(topDecay.Y, topDecay.Y, rightDecay.Y, rightDecay.Y);
-                var outgoingLightZ =
-                    (
-                        (
-                            (horizontalLight1.Z * spread.FromLeftX)
-                            + (horizontalLight2.Z * spread.FromLeftY)
-                        )
-                        + (
-                            (verticalLight1.Z * spread.FromBottomX)
-                            + (verticalLight2.Z * spread.FromBottomY)
-                        )
-                    ) * new Vec4(topDecay.Z, topDecay.Z, rightDecay.Z, rightDecay.Z);
-                horizontalLight1 = new(
-                    outgoingLightX.Z,
-                    outgoingLightY.Z,
-                    outgoingLightZ.Z
-                );
-                horizontalLight2 = new(
-                    outgoingLightX.W,
-                    outgoingLightY.W,
-                    outgoingLightZ.W
-                );
-                verticalLight1 = new(
-                    outgoingLightX.X,
-                    outgoingLightY.X,
-                    outgoingLightZ.X
-                );
-                verticalLight2 = new(
-                    outgoingLightX.Y,
-                    outgoingLightY.Y,
-                    outgoingLightZ.Y
-                );
+
+                horizontalLightRef1 =
+                    rightDecay
+                    * (
+                        (horizontalLight1 * spread.ToRightX.X)
+                        + (horizontalLight2 * spread.ToRightX.Y)
+                        + (tmpVerticalLight1 * spread.ToRightX.Z)
+                        + (verticalLight2 * spread.ToRightX.W)
+                    );
+                horizontalLightRef2 =
+                    rightDecay
+                    * (
+                        (horizontalLight1 * spread.ToRightY.X)
+                        + (horizontalLight2 * spread.ToRightY.Y)
+                        + (tmpVerticalLight1 * spread.ToRightY.Z)
+                        + (verticalLight2 * spread.ToRightY.W)
+                    );
+                verticalLight1 =
+                    topDecay
+                    * (
+                        (horizontalLight1 * spread.ToTopX.X)
+                        + (horizontalLight2 * spread.ToTopX.Y)
+                        + (tmpVerticalLight1 * spread.ToTopX.Z)
+                        + (verticalLight2 * spread.ToTopX.W)
+                    );
+                verticalLight2 =
+                    topDecay
+                    * (
+                        (horizontalLight1 * spread.ToTopY.X)
+                        + (horizontalLight2 * spread.ToTopY.Y)
+                        + (tmpVerticalLight1 * spread.ToTopY.Z)
+                        + (verticalLight2 * spread.ToTopY.W)
+                    );
             }
         }
     }

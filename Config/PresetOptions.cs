@@ -170,7 +170,7 @@ internal record PresetOptions
             DoNonSolidAmbientOcclusion = true,
             DoTileEntityAmbientOcclusion = true,
             UseFancyLightingEngine = true,
-            FancyLightingEngineMode = LightingEngineMode.Medium,
+            FancyLightingEngineMode = LightingEngineMode.High,
             SimulateGlobalIllumination = true,
             UseFancySkyRendering = true,
             UseFancySkyColors = true,

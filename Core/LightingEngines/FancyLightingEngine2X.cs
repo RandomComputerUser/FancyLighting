@@ -494,7 +494,8 @@ public sealed class FancyLightingEngine2X : FancyLightingEngineFloatDecay
 
             Vec2 verticalLight;
             {
-                ref var horizontalLight = ref workingLights[0];
+                ref var horizontalLightRef = ref workingLights[0];
+                var horizontalLight = horizontalLightRef;
 
                 if (
                     x > 1
@@ -507,13 +508,15 @@ public sealed class FancyLightingEngine2X : FancyLightingEngineFloatDecay
 
                 verticalLight = horizontalLight * mask[lightSpread[j].DistanceToTop];
                 horizontalLight *= mask[DistanceTicks];
+                horizontalLightRef = horizontalLight;
             }
 
             var edge = Math.Min(verticalDistance, circle[x]);
             var prevMask = mask;
             for (var y = 1; y <= edge; ++y)
             {
-                ref var horizontalLight = ref workingLights[y];
+                ref var horizontalLightRef = ref workingLights[y];
+                var horizontalLight = horizontalLightRef;
 
                 mask = lightMask[i += verticalChange];
                 if (mask != solidDecay)
@@ -554,7 +557,7 @@ public sealed class FancyLightingEngine2X : FancyLightingEngineFloatDecay
                             + (verticalLight.Y * spread.FromBottomY)
                         )
                     ) * new Vec4(topDecay, topDecay, rightDecay, rightDecay);
-                horizontalLight = new(outgoingLight.Z, outgoingLight.W);
+                horizontalLightRef = new(outgoingLight.Z, outgoingLight.W);
                 verticalLight = new(outgoingLight.X, outgoingLight.Y);
             }
         }

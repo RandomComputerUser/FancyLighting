@@ -25,6 +25,9 @@ View the [Mod.Call() API documentation](ModCallAPI.md) for mod developers.
 - Increased the default Cloud Shading Strength from 5 to 6
 - Tweaked Fancy Atmosphere
 - Made sunlight/moonlight slightly bluer when it is raining heavily and Fancy Sky Light Colors is enabled
+- Optimized the Fancy Lighting Engine when using Ultra lighting quality
+- Increased the Fancy Lighting Engine quality from High to Ultra in the High preset
+- Made various optimizations to Smooth Lighting
 - Fixed a bug with tile entity smooth lighting that caused relics to appear too bright
 - Tweaked tile smooth lighting glow rendering to be slightly more accurate
 - Fixed a bug that caused cave backgrounds to be too bright when using Smooth Lighting
@@ -34,5 +37,4 @@ View the [Mod.Call() API documentation](ModCallAPI.md) for mod developers.
 - Fixed a bug with the GetConfigState mod calls that caused the state of the Fancy Atmosphere setting to be incorrectly reported
 - Fixed a vanilla bug that caused walls to not be drawn near the edges of the world when using resolutions above 1920x1200
 - The underworld background is now brightened in camera mode as well when using full HDR rendering
-- Made various optimizations to Smooth Lighting
 - Fixed some potential graphical glitches
