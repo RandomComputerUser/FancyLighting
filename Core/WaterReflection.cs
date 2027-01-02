@@ -19,7 +19,7 @@ public sealed class WaterReflection
 
     private Rectangle _depthTileArea;
     private Texture2D _depthTexture;
-    private Rg32[] _depth;
+    private Rgba64[] _depth;
 
     private readonly Texture2D _perlinNoise;
 
@@ -83,7 +83,7 @@ public sealed class WaterReflection
             ref _depthTexture,
             height,
             width,
-            SurfaceFormat.Rg32,
+            SurfaceFormat.Rgba64,
             maxExtraPixels: 2
         );
         ArrayUtils.MakeAtLeastSize(ref _depth, length);
@@ -114,6 +114,7 @@ public sealed class WaterReflection
                 (lightMapArea.Height * (x - lightMapArea.X)) + (ymin - lightMapArea.Y);
 
             var depth = 0;
+            var waterFlag = (ushort)0;
             var ceilingHeight = (int)ushort.MaxValue;
             var requestedCeilingHeight = ceilingHeight;
             for (var y = ymin; y < ymax; ++y)
@@ -143,6 +144,7 @@ public sealed class WaterReflection
                     && liquid.VisibleType == LiquidID.Water
                 )
                 {
+                    waterFlag = ushort.MaxValue;
                     var positiveDepth = depth > 256;
 
                     if (!positiveDepth && liquid.HasTopEdge && !liquid.IsSolid)
@@ -156,7 +158,12 @@ public sealed class WaterReflection
                         depth = 16 * (int)liquidAmount;
 
                         ceilingHeight = requestedCeilingHeight;
-                        ColorUtils.Assign(ref depthArray[i], depth, ceilingHeight);
+                        ColorUtils.Assign(
+                            ref depthArray[i],
+                            depth,
+                            ceilingHeight,
+                            waterFlag
+                        );
                         depth += 256;
                     }
                     else
@@ -166,7 +173,12 @@ public sealed class WaterReflection
                             ceilingHeight = requestedCeilingHeight;
                         }
 
-                        ColorUtils.Assign(ref depthArray[i], depth, ceilingHeight);
+                        ColorUtils.Assign(
+                            ref depthArray[i],
+                            depth,
+                            ceilingHeight,
+                            waterFlag
+                        );
 
                         if (positiveDepth)
                         {
@@ -185,8 +197,9 @@ public sealed class WaterReflection
                         ceilingHeight = requestedCeilingHeight;
                     }
 
-                    ColorUtils.Assign(ref depthArray[i], depth, ceilingHeight);
+                    ColorUtils.Assign(ref depthArray[i], depth, ceilingHeight, waterFlag);
                     depth = 0;
+                    waterFlag = 0;
                 }
 
                 ceilingHeight += 256;
@@ -196,7 +209,7 @@ public sealed class WaterReflection
                 ++k;
             }
 
-            ColorUtils.Assign(ref depthArray[i++], depth, ceilingHeight);
+            ColorUtils.Assign(ref depthArray[i++], depth, ceilingHeight, waterFlag);
         }
 
         _depthTexture.SetData(

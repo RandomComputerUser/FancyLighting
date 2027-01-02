@@ -81,12 +81,12 @@ internal static class ColorUtils
     }
 
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
-    public static void Assign(ref Rg32 color, int x, int y)
+    public static void Assign(ref Rgba64 color, int r, int g, ushort alpha)
     {
-        var red = Math.Clamp(x, 0, (int)ushort.MaxValue);
-        var green = Math.Clamp(y, 0, (int)ushort.MaxValue);
+        var red = Math.Clamp(r, 0, (int)ushort.MaxValue);
+        var green = Math.Clamp(g, 0, (int)ushort.MaxValue);
 
-        color.PackedValue = (uint)red | ((uint)green << 16);
+        color.PackedValue = (ulong)red | ((ulong)green << 16) | ((ulong)alpha << 48);
     }
 
     [MethodImpl(MethodImplOptions.AggressiveInlining)]

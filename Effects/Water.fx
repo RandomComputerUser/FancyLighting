@@ -56,15 +56,21 @@ DepthInfo GetDepthInfo(float2 depthTexCoord)
     float2 left = tex2Dlod(
         DepthSampler, 
         float4(depthTexCoord - float2(0, InverseDepthTexHeight), 0, 0)
-    ).xy;
-    float2 mid = tex2Dlod(
+    ).rg;
+    float4 mid = tex2Dlod(
         DepthSampler,
         float4(depthTexCoord, 0, 0)
-    ).xy;
+    );
     float2 right = tex2Dlod(
         DepthSampler,
         float4(depthTexCoord + float2(0, InverseDepthTexHeight), 0, 0)
-    ).xy;
+    ).rg;
+    
+    [branch]
+    if (mid.a < 0.999)
+    {
+        return result;
+    }
     
     if (mid.x > ZERO_DEPTH)
     {
@@ -189,7 +195,8 @@ float4 WaterReflection_PS(
     }
     
     DepthInfo depthInfo = GetDepthInfo(depthTexCoord);
-        
+    
+    [branch]
     if (depthInfo.Depth <= 0.0)
     {
         return screenColor;
@@ -229,7 +236,8 @@ float4 WaterReflectionHiDef_PS(
     }
     
     DepthInfo depthInfo = GetDepthInfo(depthTexCoord);
-        
+    
+    [branch]
     if (depthInfo.Depth <= 0.0)
     {
         return screenColor;
