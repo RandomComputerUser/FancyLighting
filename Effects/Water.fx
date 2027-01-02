@@ -209,7 +209,11 @@ float4 WaterReflection_PS(
     float reflectionMult = BASE_MULT * waterColor.a * depthInfo.Mult * ripple.Mult;
     reflectionMult *= Linearstep(FadeEnd, FadeBegin, reflectionTexCoord.y);
     reflectionMult *= exp2(-DEPTH_DECAY_RATE * depthInfo.Depth);
-    reflectionMult *= exp2(min(CEILING_DECAY_RATE * (depthInfo.Ceiling - height), 0.0));
+    reflectionMult *= lerp(
+        exp2(min(CEILING_DECAY_RATE * (depthInfo.Ceiling.x - height), 0.0)),
+        exp2(min(CEILING_DECAY_RATE * (depthInfo.Ceiling.y - height), 0.0)),
+        depthInfo.CeilingLerp
+    );
     
     screenColor.rgb = pow(screenColor.rgb, 2.2);
     screenColor.rgb += 
