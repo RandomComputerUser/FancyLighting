@@ -77,7 +77,7 @@ float4 Sky_PS(float2 texCoord : TEXCOORD0) : COLOR0
 
 float4 SkyDithered_PS(float2 texCoord : TEXCOORD0, float4 position : SV_Position) : COLOR0
 {
-    return Dithered(position, CalculateSkyColor(texCoord));
+    return Dithered(position.xy, CalculateSkyColor(texCoord));
 }
 
 float4 Sun_PS(float4 color : COLOR0, float2 texCoord : TEXCOORD0) : COLOR0

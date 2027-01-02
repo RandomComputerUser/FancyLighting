@@ -9,16 +9,23 @@ public static class FancySkyBackgrounds
 {
     private static Effect _prevCustomEffect;
 
+    private static Texture2D _ditherNoise;
+
     private static FullscreenEffect _paddingEffect;
     private static SpriteBatchEffect _backgroundShadingEffect;
+    private static SpriteBatchEffect _backgroundShadingDitheredEffect;
 
     private static ObjectShading _objectShading;
 
     private static Dictionary<Texture2D, Texture2D> _backgroundGradientTextures;
     private static bool _useBackgroundShading;
     private static bool _overrideBackgroundTextures;
+    private static bool _doDithering;
 
     private static bool _loaded;
+
+    private static SpriteBatchEffect ShadingEffect =>
+        _doDithering ? _backgroundShadingDitheredEffect : _backgroundShadingEffect;
 
     private delegate void orig_SurfaceBackgroundStylesLoaderMethod(
         SurfaceBackgroundStylesLoader self
@@ -31,9 +38,17 @@ public static class FancySkyBackgrounds
 
     internal static void Load()
     {
+        _ditherNoise = ModContent
+            .Request<Texture2D>(
+                "FancyLighting/Effects/DitherNoise",
+                AssetRequestMode.ImmediateLoad
+            )
+            .Value;
+
         var effect = EffectLoader.Load("BackgroundShading");
         _paddingEffect = new(effect, "Padding");
         _backgroundShadingEffect = new(effect, "BackgroundShading");
+        _backgroundShadingDitheredEffect = new(effect, "BackgroundShadingDithered");
 
         AddHooks();
 
@@ -49,8 +64,11 @@ public static class FancySkyBackgrounds
         Dispose();
 
         _prevCustomEffect = null;
+
+        _ditherNoise = null;
         _paddingEffect = null;
         _backgroundShadingEffect = null;
+        _backgroundShadingDitheredEffect = null;
 
         _objectShading = null;
     }
@@ -395,6 +413,12 @@ public static class FancySkyBackgrounds
             return;
         }
 
+        _doDithering =
+            !DeveloperConfig.Instance.DisableDithering
+            && LightingConfig.Instance.SmoothLightingEnabled()
+            && LightingConfig.Instance.DrawOverbright()
+            && !LightingConfig.Instance.HiDefFeaturesEnabled();
+
         _backgroundGradientTextures ??= new(ReferenceEqualityComparer.Instance);
 
         var gamma = PostProcessing.ContentGamma();
@@ -414,7 +438,7 @@ public static class FancySkyBackgrounds
                 1f
             );
 
-        _backgroundShadingEffect
+        ShadingEffect
             .SetParameter(
                 "SkyLightGradient",
                 -screenFlipping * shadingStrength * VectorUtils.CosSin(skyLightAngle)
@@ -514,6 +538,10 @@ public static class FancySkyBackgrounds
             gradientsTexture,
             CustomSamplerStates.LinearWrapUClampV
         );
+        if (_doDithering)
+        {
+            MainGraphics.SetTexture(9, _ditherNoise, SamplerState.PointWrap);
+        }
         orig(self, texture, baseSprite, batchSize);
         MainGraphics.RestoreSavedTextures();
     }
@@ -607,7 +635,7 @@ public static class FancySkyBackgrounds
         var sbParams = Main.spriteBatch.GetParameters();
         _prevCustomEffect = sbParams.customEffect;
         Main.spriteBatch.End();
-        SpriteBatchEffectLoader.Apply(_backgroundShadingEffect);
+        SpriteBatchEffectLoader.Apply(ShadingEffect);
         Main.spriteBatch.Begin(sbParams);
 
         _overrideBackgroundTextures = true;
