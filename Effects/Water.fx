@@ -17,7 +17,8 @@ float HeightMult;
 
 #define DEPTH_MULT (65535.0 / 256.0)
 #define DEPTH_BASE (-1.0)
-#define ZERO_DEPTH (256.0 / 65535.0)
+// use 256.5 instead of 256.0 so that values of 256 definitely are <= this value
+#define ZERO_DEPTH (256.5 / 65535.0)
 
 #define BASE_MULT 0.75
 #define MAX_DEPTH 10.0
@@ -40,8 +41,9 @@ float Linearstep(float a, float b, float x)
 struct DepthInfo
 {
     float Depth;
-    float Ceiling;
     float Mult;
+    float2 Ceiling;
+    float CeilingLerp;
 };
 
 DepthInfo GetDepthInfo(float2 depthTexCoord)
@@ -67,40 +69,46 @@ DepthInfo GetDepthInfo(float2 depthTexCoord)
     if (mid.x > ZERO_DEPTH)
     {
         result.Depth = mid.x;
-        result.Ceiling =
-            fracY < 0.5 && left.x > ZERO_DEPTH
-                ? lerp(left.y, mid.y, fracY + 0.5)
-            : fracY > 0.5 && right.x > ZERO_DEPTH
-                ? lerp(mid.y, right.y, fracY - 0.5)
-            : mid.y;
         result.Mult = 1.0;
+        result.Ceiling.x = mid.y;
+        
+        if (fracY < 0.5 && left.x > ZERO_DEPTH)
+        {
+            result.Ceiling.y = left.y;
+            result.CeilingLerp = 0.5 - fracY;
+        }
+        else if (fracY > 0.5 && right.x > ZERO_DEPTH)
+        {
+            result.Ceiling.y = right.y;
+            result.CeilingLerp = fracY - 0.5;
+        }
     }
     else if (left.x > ZERO_DEPTH && right.x > ZERO_DEPTH)
     {
         if (fracY < 0.5)
         {
             result.Depth = left.x;
-            result.Ceiling = left.y;
             result.Mult = 1.0 - smoothstep(0.0, 0.5, fracY);
+            result.Ceiling.x = left.y;
         }
         else if (fracY > 0.5)
         {
             result.Depth = right.x;
-            result.Ceiling = right.y;
             result.Mult = smoothstep(0.5, 1.0, fracY);
+            result.Ceiling.x = right.y;
         }
     }
     else if (left.x > ZERO_DEPTH)
     {
         result.Depth = left.x;
-        result.Ceiling = left.y;
         result.Mult = 1.0 - smoothstep(0.0, 1.0, fracY);
+        result.Ceiling.x = left.y;
     }
     else if (right.x > ZERO_DEPTH)
     {
         result.Depth = right.x;
-        result.Ceiling = right.y;
         result.Mult = smoothstep(0.0, 1.0, fracY);
+        result.Ceiling.x = right.y;
     }
     
     result.Depth = DEPTH_MULT * result.Depth + DEPTH_BASE;
@@ -234,7 +242,11 @@ float4 WaterReflectionHiDef_PS(
     float reflectionMult = BASE_MULT * waterColor.a * depthInfo.Mult * ripple.Mult;
     reflectionMult *= Linearstep(FadeEnd, FadeBegin, reflectionTexCoord.y);
     reflectionMult *= exp2(-DEPTH_DECAY_RATE * depthInfo.Depth);
-    reflectionMult *= exp2(min(CEILING_DECAY_RATE * (depthInfo.Ceiling - height), 0.0));
+    reflectionMult *= lerp(
+        exp2(min(CEILING_DECAY_RATE * (depthInfo.Ceiling.x - height), 0.0)),
+        exp2(min(CEILING_DECAY_RATE * (depthInfo.Ceiling.y - height), 0.0)),
+        depthInfo.CeilingLerp
+    );
     
     screenColor.rgb +=
         reflectionMult
